@@ -364,10 +364,14 @@ nav a .pxi svg{width:18px;height:18px}
     <div class="res" id="exRes" role="listbox" aria-label="운동 목록"></div>
     <p class="info" id="exInfo"></p>
     <div id="exGuide"></div>
-    <div class="row">
+    <div class="row" id="strRow">
      <div><label for="exKg">무게 (kg)</label><input id="exKg" type="number" inputmode="decimal" step="0.5" min="0" placeholder="0"></div>
      <div><label for="exReps">횟수</label><input id="exReps" type="number" inputmode="numeric" min="1" placeholder="10" required></div>
      <div><label for="exSets">세트 수</label><input id="exSets" type="number" inputmode="numeric" min="1" max="20" value="1"></div>
+    </div>
+    <div class="row r2" id="cardRow" hidden>
+     <div><label for="exKm">거리 (km)</label><input id="exKm" type="number" inputmode="decimal" step="0.01" min="0" placeholder="3.0"></div>
+     <div><label for="exMin">시간 (분)</label><input id="exMin" type="number" inputmode="numeric" min="0" placeholder="30"></div>
     </div>
     <p class="hint" id="exPrev"></p>
     <button class="btn hot full" type="submit">세트 추가</button>
@@ -629,6 +633,12 @@ async function boot(){
 
 /* ---------- derived ---------- */
 const vol=d=>d.sets.reduce((a,s)=>a+(+s.kg||0)*(+s.reps||0),0);
+const dayKm=d=>d.sets.reduce((a,s)=>a+(+s.km||0),0);
+const DIST_RE=/트레드밀|러닝머신|런닝머신|러닝|런닝|달리기|조깅|걷기|사이클|자전거|로잉|treadmill|running|jogging|walking|bike|bicycl|cycling|rowing|elliptical|일립티컬/i;
+const isDist=name=>{const e=findEx(name);return e?e.c==='cardio'&&DIST_RE.test(e.k+' '+e.n+' '+(e.a||[]).join(' ')):DIST_RE.test(name)};
+const setTxt=s=>s.km!=null?f1(s.km)+'km'+(+s.min?' · '+s.min+'분':''):(+s.kg?f1(s.kg)+'kg':'맨몸')+'×'+s.reps;
+function distMode(){const on=isDist($('exName').value.trim());$('cardRow').hidden=!on;$('strRow').hidden=on;$('exReps').required=!on;$('exKm').required=on;
+ $('fWork').querySelector('button[type=submit]').textContent=on?'거리 기록 추가':'세트 추가'}
 const water=d=>d.water.reduce((a,w)=>a+(+w.ml||0),0);
 const kcal=d=>d.meals.reduce((a,m)=>a+(+m.kcal||0),0);
 const sortedKeys=()=>Object.keys(days).sort();
@@ -638,7 +648,7 @@ function prevOf(name,before){
  for(const k of ks){const ss=days[k].sets.filter(s=>s.ex===name);if(ss.length)return{k,ss}}
  return null;
 }
-function allEx(){const m=new Map();for(const k of sortedKeys())for(const s of days[k].sets){const e=m.get(s.ex)||{n:0,best:0,last:null};e.n++;e.best=Math.max(e.best,+s.kg||0);e.last={k,kg:s.kg,reps:s.reps};m.set(s.ex,e)}return m}
+function allEx(){const m=new Map();for(const k of sortedKeys())for(const s of days[k].sets){const e=m.get(s.ex)||{n:0,best:0,bestKm:0,last:null};e.n++;e.best=Math.max(e.best,+s.kg||0);e.bestKm=Math.max(e.bestKm,+s.km||0);e.last={k,...s};m.set(s.ex,e)}return m}
 
 /* ---------- render ---------- */
 function render(){
@@ -663,11 +673,11 @@ function renderWork(d){
  if(!d.sets.length){$('workList').innerHTML='<div class="empty"><b>아직 기록한 세트가 없어요</b>왼쪽에서 운동, 무게, 횟수를 입력해 첫 세트를 추가하세요.</div>';return}
  const g=new Map();d.sets.forEach(s=>{if(!g.has(s.ex))g.set(s.ex,[]);g.get(s.ex).push(s)});
  $('workList').innerHTML=[...g.entries()].map(([n,ss])=>{
-  const v=ss.reduce((a,s)=>a+(+s.kg||0)*s.reps,0),top=Math.max(...ss.map(s=>+s.kg||0));
+  const v=ss.reduce((a,s)=>a+(+s.kg||0)*(+s.reps||0),0),top=Math.max(...ss.map(s=>+s.kg||0)),km=ss.reduce((a,s)=>a+(+s.km||0),0),mn=ss.reduce((a,s)=>a+(+s.min||0),0);
   const e=findEx(n,ss[0].eid);
-  return '<div class="ex"><div class="exh"><h3>'+esc(n)+'</h3><small>'+ss.length+'세트 · 최고 '+f1(top)+'kg · 볼륨 '+fmt(v)+'kg</small></div>'+(e?'<div class="tag">'+esc(musTxt(e))+' · '+esc(EQ[e.e]||e.e)+'</div><button type="button" class="guide-b" data-guide="'+esc(e.i)+'">'+(hasImg(e)?'동작 사진·설명':'동작 설명')+'</button>':'')+'<div class="sets">'+
-  ss.map((s,i)=>'<span class="set"><i>'+(i+1)+'</i> <b>'+(+s.kg?f1(s.kg)+'kg':'맨몸')+'</b> × '+esc(s.reps)+'<button class="x" data-del="'+esc(s.id)+'" aria-label="세트 삭제">×</button></span>').join('')+
-  '<button class="addset" data-dup="'+esc(ss[ss.length-1].id)+'">+ 같은 세트</button></div></div>'}).join('');
+  return '<div class="ex"><div class="exh"><h3>'+esc(n)+'</h3><small>'+(km?'총 '+f1(km)+'km'+(mn?' · '+fmt(mn)+'분':''):ss.length+'세트 · 최고 '+f1(top)+'kg · 볼륨 '+fmt(v)+'kg')+'</small></div>'+(e?'<div class="tag">'+esc(musTxt(e))+' · '+esc(EQ[e.e]||e.e)+'</div><button type="button" class="guide-b" data-guide="'+esc(e.i)+'">'+(hasImg(e)?'동작 사진·설명':'동작 설명')+'</button>':'')+'<div class="sets">'+
+  ss.map((s,i)=>'<span class="set"><i>'+(i+1)+'</i> <b>'+esc(s.km!=null?setTxt(s):(+s.kg?f1(s.kg)+'kg':'맨몸'))+'</b>'+(s.km!=null?'':' × '+esc(s.reps))+'<button class="x" data-del="'+esc(s.id)+'" aria-label="세트 삭제">×</button></span>').join('')+
+  '<button class="addset" data-dup="'+esc(ss[ss.length-1].id)+'">'+(km?'+ 같은 기록':'+ 같은 세트')+'</button></div></div>'}).join('');
 }
 function renderRes(){
  const box=$('exRes');if(!EX.length)return;
@@ -710,14 +720,14 @@ function openGuide(e){
 }
 function pick(name,e){
  sel=e||findEx(name);$('exName').value=sel?sel.k:name;
- const p=prevOf($('exName').value,cur+'~');if(p){const s=p.ss[p.ss.length-1];$('exKg').value=s.kg||'';$('exReps').value=s.reps}
- showInfo();showPrev();renderRes();$('exKg').focus();
+ const p=prevOf($('exName').value,cur+'~');if(p){const s=p.ss[p.ss.length-1];if(s.km!=null){$('exKm').value=s.km;$('exMin').value=s.min||''}else{$('exKg').value=s.kg||'';$('exReps').value=s.reps}}
+ distMode();showInfo();showPrev();renderRes();($('strRow').hidden?$('exKm'):$('exKg')).focus();
 }
 function showPrev(){
  const n=$('exName').value.trim();
  if(!n){$('exPrev').textContent='';return}
  const p=prevOf(n,cur);
- $('exPrev').textContent=p?'지난 기록 ('+md(p.k)+'): '+p.ss.map(s=>(+s.kg?f1(s.kg)+'kg':'맨몸')+'×'+s.reps).join(', '):'이 운동은 처음 기록해요.';
+ $('exPrev').textContent=p?'지난 기록 ('+md(p.k)+'): '+p.ss.map(setTxt).join(', '):'이 운동은 처음 기록해요.';
 }
 
 function renderWater(d){
@@ -804,7 +814,7 @@ function renderHist(){
  const mx=Math.max(1,...ms.map(m=>(pm[m]||0)+(sm[m]||0)));
  $('hMus').innerHTML=ms.length?ms.map(m=>'<div class="mb"><span>'+MUS[m]+'</span><div><i style="width:'+((pm[m]||0)/mx*100)+'%;background:var(--hot)"></i><i style="width:'+((sm[m]||0)/mx*100)+'%;background:color-mix(in srgb,var(--hot) 35%,transparent)"></i></div><b>'+[pm[m]?pm[m]+'세트':'',sm[m]?'보조 '+f1(sm[m]):''].filter(Boolean).join(' · ')+'</b></div>').join('')
   +(unk?'<p class="hint">목록에 없는 운동 '+unk+'세트는 부위를 알 수 없어 빠졌어요.</p>':''):'<div class="empty"><b>이번 주 기록이 아직 없어요</b>운동 목록에서 고른 운동은 부위별로 여기에 모여요.</div>';
- $('prTable').tBodies[0].innerHTML=ex.map(([n,e])=>'<tr><td>'+esc(n)+'</td><td>'+(e.best?f1(e.best)+'kg':'맨몸')+'</td><td>'+md(e.last.k)+' · '+(+e.last.kg?f1(e.last.kg)+'kg':'맨몸')+'×'+esc(e.last.reps)+'</td><td>'+e.n+'</td></tr>').join('')||'<tr><td colspan="4" style="text-align:center;color:var(--mut)">운동을 기록하면 여기에 쌓여요</td></tr>';
+ $('prTable').tBodies[0].innerHTML=ex.map(([n,e])=>'<tr><td>'+esc(n)+'</td><td>'+(e.bestKm?f1(e.bestKm)+'km':e.best?f1(e.best)+'kg':'맨몸')+'</td><td>'+md(e.last.k)+' · '+esc(setTxt(e.last))+'</td><td>'+e.n+'</td></tr>').join('')||'<tr><td colspan="4" style="text-align:center;color:var(--mut)">운동을 기록하면 여기에 쌓여요</td></tr>';
 }
 
 /* ---------- events ---------- */
@@ -821,12 +831,14 @@ function route(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'workout';
  if(v==='body')drawChart();}
 addEventListener('hashchange',route);route();
 
-$('exName').addEventListener('input',()=>{const v=$('exName').value;sel=v&&findEx(v)&&norm(findEx(v).k)===norm(v)?findEx(v):null;showInfo();showPrev();renderRes()});
+$('exName').addEventListener('input',()=>{const v=$('exName').value;sel=v&&findEx(v)&&norm(findEx(v).k)===norm(v)?findEx(v):null;distMode();showInfo();showPrev();renderRes()});
 $('exPart').onchange=$('exEq').onchange=renderRes;
 $('exRes').onclick=e=>{const b=e.target.closest('[data-id]');if(b)pick(null,byId[b.dataset.id])};
 $('exChips').onclick=e=>{const b=e.target.closest('[data-ex]');if(b)pick(b.dataset.ex)};
 $('fWork').onsubmit=e=>{e.preventDefault();
  const ex=$('exName').value.trim(),kg=parseFloat($('exKg').value)||0,reps=parseInt($('exReps').value),n=Math.min(20,Math.max(1,parseInt($('exSets').value)||1));
+ if(ex&&isDist(ex)){const km=Math.round((parseFloat($('exKm').value)||0)*100)/100,min=parseInt($('exMin').value)||0;if(!(km>0))return;
+  const m=sel&&norm(sel.k)===norm(ex)?sel:findEx(ex);edit(cur,d=>{d.sets.push({id:uid(),ex,eid:m?m.i:null,km,min,t:Date.now()})},ex+' '+f1(km)+'km 추가');return}
  if(!ex||!reps)return;
  const m=sel&&norm(sel.k)===norm(ex)?sel:findEx(ex),eid=m?m.i:null;
  edit(cur,d=>{for(let i=0;i<n;i++)d.sets.push({id:uid(),ex,eid,kg,reps,t:Date.now()})},ex+' '+n+'세트 추가');
@@ -942,13 +954,13 @@ function renderRoutines(d){
 }
 $('fRt').onsubmit=e=>{e.preventDefault();const d=day(cur);if(!d.sets.length)return;
  const name=$('rtName').value.trim()||'루틴 '+((settings.routines||[]).length+1);
- const g=new Map();for(const s of d.sets){const it=g.get(s.ex)||{ex:s.ex,eid:s.eid||null,sets:0};it.sets++;it.kg=+s.kg||0;it.reps=s.reps;g.set(s.ex,it)}
+ const g=new Map();for(const s of d.sets){const it=g.get(s.ex)||{ex:s.ex,eid:s.eid||null,sets:0};it.sets++;if(s.km!=null){it.km=s.km;it.min=s.min||0}else{it.kg=+s.kg||0;it.reps=s.reps}g.set(s.ex,it)}
  setSettings(st=>{st.routines=[...(st.routines||[]).filter(r=>r.name!==name),{id:uid(),name,items:[...g.values()]}]},'"'+name+'" 루틴 저장');$('rtName').value=''};
 $('rtList').onclick=e=>{const go=e.target.closest('[data-rtgo]'),del=e.target.closest('[data-rtdel]');
  const id=go?go.dataset.rtgo:del?del.dataset.rtdel:null,r=(settings.routines||[]).find(x=>x.id===id);if(!r)return;
  if(del)return setSettings(st=>{st.routines=st.routines.filter(x=>x.id!==r.id)},'"'+r.name+'" 루틴 삭제');
  let n=0;edit(cur,d=>{for(const it of r.items){const p=prevOf(it.ex,cur+'~'),ls=p?p.ss[p.ss.length-1]:null;
-  for(let i=0;i<it.sets;i++){d.sets.push({id:uid(),ex:it.ex,eid:it.eid,kg:ls?+ls.kg||0:it.kg,reps:ls?ls.reps:it.reps,t:Date.now()});n++}}},'"'+r.name+'" 루틴 불러옴');
+  for(let i=0;i<it.sets;i++){d.sets.push(it.km!=null?{id:uid(),ex:it.ex,eid:it.eid,km:ls&&ls.km!=null?ls.km:it.km,min:ls&&ls.km!=null?ls.min||0:it.min||0,t:Date.now()}:{id:uid(),ex:it.ex,eid:it.eid,kg:ls?+ls.kg||0:it.kg,reps:ls?ls.reps:it.reps,t:Date.now()});n++}}},'"'+r.name+'" 루틴 불러옴');
  toast('"'+r.name+'" 루틴에서 '+n+'세트 추가');};
 
 /* ---------- weekly goals ---------- */
@@ -973,7 +985,7 @@ $('fWeek').onsubmit=e=>{e.preventDefault();const o={};for(const w of WG){const v
  setSettings(st=>{st.weekly=o},'주간 목표 저장');document.activeElement.blur();renderWeek()};
 
 addEventListener('claude:export',e=>{const rows=[];for(const k of sortedKeys()){const d=days[k];
- d.sets.forEach(s=>rows.push({날짜:k,구분:'운동',내용:s.ex,값:(s.kg||0)+'kg × '+s.reps}));
+ d.sets.forEach(s=>rows.push({날짜:k,구분:'운동',내용:s.ex,값:s.km!=null?s.km+'km'+(s.min?' '+s.min+'분':''):(s.kg||0)+'kg × '+s.reps}));
  if(d.water.length)rows.push({날짜:k,구분:'물',내용:'',값:water(d)+'ml'});
  d.meals.forEach(m=>rows.push({날짜:k,구분:'식단 '+m.type,내용:m.name,값:(m.kcal??'')+'kcal'}));
  if(d.body)rows.push({날짜:k,구분:'인바디',내용:'',값:'체중 '+d.body.weight+' / 골격근 '+(d.body.muscle??'-')+' / 체지방률 '+(d.body.fatPct??'-')})}
@@ -1032,7 +1044,9 @@ $('lgNew').onclick=async()=>{lgMsg('');if(!$('fLogin').reportValidity())return;t
 $('lgReset').onclick=async()=>{const em=$('lgEmail').value.trim();if(!em)return lgMsg('이메일을 먼저 적어 주세요.');try{await fb.Au.sendPasswordResetEmail(fb.auth,em);lgMsg('비밀번호 재설정 메일을 보냈어요. 메일함을 확인해 주세요.')}catch(err){lgMsg(lgErr(err))}};
 $('gLogin').onclick=async()=>{lgMsg('');try{await fb.Au.signInWithPopup(fb.auth,new fb.Au.GoogleAuthProvider())}catch(err){lgMsg(lgErr(err))}};
 $('acctOut').onclick=()=>fb&&fb.Au.signOut(fb.auth);
-if('serviceWorker'in navigator&&!window.claude&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker'in navigator&&!window.claude&&location.protocol==='https:'){const had=!!navigator.serviceWorker.controller;let rl=0;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=1;location.reload()}}); // 새 버전이 설치되면 한 번 새로고침해서 바로 보여줘요
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})}
 
 
 const PXI={flame:['...o....','..oro...','..orro..','.orrrro.','orryyrro','oryyyyro','.oryyro.','..oooo..'],
@@ -1139,9 +1153,12 @@ const GSH=[
  ["...GGGG...","..GLLLLG..",".GLfLLfLG.","GGLfLLfLGG","GLbLkLkLG.","GLbLkLkLG.","GGLfLLfLGG",".GLfLLfnG.","..GLLLLG..","...GGGG..."]];
 function guitarL(t,col,bass){const Ln=bass?19:14,G=new PL(Ln+20,22),b=t>=3?GD:SV;
  G.rows(GSH[t-1],{G:col,L:shade(col,.35),k:'#202028',b,P:t===1?'#202028':'#F8F8F0',w:'#F0E8D0',f:'#201810',n:b},2,6);
- for(let i=0;i<Ln;i++){const x=12+i,y=10-Math.floor(i/4);G.set(x,y,i%3===2?'#D8D0B0':'#5A3A20');G.set(x,y+1,'#B07840')}
- const hx=12+Ln,hy=10-Math.floor(Ln/4)-1;G.fill(hx,hy,hx+3,hy+2,t>=4?col:'#3A2A20');for(let k=0;k<(bass?2:3);k++){G.set(hx+k+1,hy-1,SV)}if(bass){G.set(hx+1,hy+3,SV);G.set(hx+2,hy+3,SV)}
- for(let x=4;x<11;x++)if(G.get(x,10)!=='#202028')G.set(x,10,'#D8D8D8');return G.outline()}
+ for(let i=0;i<Ln;i++){const x=12+i;G.set(x,10,i%3===2?'#D8D0B0':'#5A3A20');G.set(x,11,'#B07840')}
+ const hx=12+Ln,hy=9;G.fill(hx,hy,hx+3,hy+2,t>=4?col:'#3A2A20');for(let k=0;k<(bass?2:3);k++){G.set(hx+k+1,hy-1,SV)}if(bass){G.set(hx+1,hy+3,SV);G.set(hx+2,hy+3,SV)}
+ for(let x=4;x<11;x++)if(G.get(x,10)!=='#202028')G.set(x,10,'#D8D8D8');
+ // 몸통과 넥을 한 덩어리로 같은 기울기(4칸에 1칸)로 기울여요
+ const T=new PL(G.w,G.h);for(let y=0;y<G.h;y++)for(let x=0;x<G.w;x++){const c=G.p[y*G.w+x];if(c)T.set(x,y-Math.floor((x-6)/4),c)}
+ return T.outline()}
 function hand(sk){const h=new PL(4,4);h.fill(1,1,2,2,sk);return h.outline()}
 function micL(t,col){const m=new PL(14,40),c=['#A0A0A8','#505868','#D8D8E0','#F8F8F0','#F8C838'][t-1];m.fill(6,10,6,36,'#606878');m.fill(2,37,10,37,'#606878');m.set(3,36,'#606878');m.set(9,36,'#606878');
  m.fill(5,2,7,5,'#9098A8');m.set(5,2,'#C0C8D0');m.set(7,4,'#C0C8D0');m.set(6,3,'#707888');m.fill(5,6,7,9,c);m.set(5,6,shade(c,.3));return m.outline()}
@@ -1252,8 +1269,8 @@ function memberPreview(B,M,eq){return personL(M,eq||outfitOf(B,M),'').svg(0,0)}
 
 /* ---------- 록밴드 키우기: 기록으로 코인을 모아 멤버를 고용하고 악기·장비를 바꿔요 ---------- */
 function dayCoin(d){const g=+settings.waterGoal||2000,s=d.sets.length,w=water(d);
- return{set:s*2,work:s?10:0,water:Math.min(10,Math.floor(Math.min(w,g)/250))+(w>=g?5:0),meal:Math.min(6,d.meals.length)*2,body:d.body&&d.body.weight?5:0}}
-const sumC=o=>o.set+o.work+o.water+o.meal+o.body;
+ return{set:s*2,work:s?10:0,run:Math.min(100,Math.floor(dayKm(d)*5)),water:Math.min(10,Math.floor(Math.min(w,g)/250))+(w>=g?5:0),meal:Math.min(6,d.meals.length)*2,body:d.body&&d.body.weight?5:0}}
+const sumC=o=>o.set+o.work+o.run+o.water+o.meal+o.body;
 const coinEarned=()=>Object.values(days).reduce((a,d)=>a+sumC(dayCoin(d)),0);
 const bandOf=()=>{const B=JSON.parse(JSON.stringify(settings.band||{}));B.m=B.m||{};if(!B.m.vocal)B.m.vocal=1;B.ped=B.ped||{};B.w=B.w||{};B.w.own=B.w.own||{};B.w.eq=B.w.eq||{};return B};
 const wItem=id=>{for(const k in WARD)if(WARD[k][id])return[k,WARD[k][id]];return[]};
@@ -1287,7 +1304,7 @@ function renderBand(){if(!$('bMem'))return;const st=bandStat(),B=st.B,c=st.coins
  $('bWard').innerHTML=Object.keys(WARD).map(sl=>'<h3>'+SLOTN[sl]+'</h3><div class="wchips">'+Object.keys(WARD[sl]).map(id=>{const it=WARD[sl][id],own=!it.c||B.w.own[id],on=eq[sl]===id;
   return '<button type="button" data-buy="w:'+sl+':'+id+'" aria-pressed="'+on+'"'+(!own&&c<it.c?' disabled':'')+'>'+esc(it.n)+'<small>'+(on?'입는 중':own?'입기':pxi('coin')+it.c)+'</small></button>'}).join('')+'</div>').join('');
  const td=dayCoin(day(ymd(new Date())));
- $('bRules').innerHTML=[['세트 1개마다','+2'],['운동한 날 보너스','+10'],['물 250ml마다 (목표까지)','+1'],['물 목표 달성','+5'],['식단 1개마다 (하루 6개까지)','+2'],['체중 기록','+5']].map(r=>'<li><span>'+r[0]+'</span><b>'+r[1]+'</b></li>').join('')+'<li><span>오늘 모은 코인</span><b>'+sumC(td)+'</b></li>';
+ $('bRules').innerHTML=[['세트 1개마다','+2'],['운동한 날 보너스','+10'],['러닝머신 등 유산소 1km마다 (하루 20km까지)','+5'],['물 250ml마다 (목표까지)','+1'],['물 목표 달성','+5'],['식단 1개마다 (하루 6개까지)','+2'],['체중 기록','+5']].map(r=>'<li><span>'+r[0]+'</span><b>'+r[1]+'</b></li>').join('')+'<li><span>오늘 모은 코인</span><b>'+sumC(td)+'</b></li>';
  if(document.activeElement!==$('bName'))$('bName').value=B.name||'';
  if(location.hash==='#band')drawStage()}
 function bandBuy(spec){const st=bandStat(),B=st.B,[t,k]=spec.split(':');let cost=0,lab='',kind='buy';
