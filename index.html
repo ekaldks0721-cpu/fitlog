@@ -95,6 +95,12 @@ dialog::backdrop{background:rgba(10,12,30,.55)}
 .ex{border-top:2px solid var(--ink);padding:12px 0 16px}
 .exh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
 .exh small{color:var(--mut);font-size:14px}
+.exh h3{display:flex;align-items:center;gap:8px}
+.grip{flex:none;width:28px;height:28px;padding:0;border:2px solid var(--px-line);border-radius:4px;background:var(--px-bg) linear-gradient(var(--ink),var(--ink)) center 7px/14px 2px no-repeat;cursor:grab;touch-action:none;position:relative}
+.grip::before,.grip::after{content:'';position:absolute;left:5px;width:14px;height:2px;background:var(--ink)}
+.grip::before{top:12px}.grip::after{top:17px}
+.ex.dragging{opacity:.85;background:var(--px-bg);outline:2px dashed var(--hot);outline-offset:2px;position:relative;z-index:2}
+body.dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .sets{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .set{display:flex;align-items:center;gap:6px;background:var(--card);border-radius:12px;padding:6px 6px 6px 12px;font-variant-numeric:tabular-nums}
 .set i{font-style:normal;color:var(--mut);font-size:13px}
@@ -723,7 +729,7 @@ function renderWork(d){
  $('workList').innerHTML=[...g.entries()].map(([n,ss])=>{
   const dn=ss.filter(s=>s.done!==false),v=dn.reduce((a,s)=>a+(+s.kg||0)*(+s.reps||0),0),top=Math.max(0,...dn.map(s=>+s.kg||0)),km=dn.reduce((a,s)=>a+(+s.km||0),0),mn=dn.reduce((a,s)=>a+(+s.min||0),0),pl=ss.length-dn.length;
   const e=findEx(n,ss[0].eid);
-  return '<div class="ex"><div class="exh"><h3>'+esc(n)+'</h3><small>'+(pl?'<span class="prog">'+dn.length+'/'+ss.length+' 완료</span> · ':'')+(!dn.length?'계획만 있어요':km?'총 '+f1(km)+'km'+(mn?' · '+fmt(mn)+'분':''):ss.every(s=>skind(s)==='t')?'총 '+fmt(mn)+'분':dn.length+'세트 · 최고 '+f1(top)+'kg · 볼륨 '+fmt(v)+'kg')+'</small></div>'+(e&&e.c==='my'?'<div class="tag my">'+esc(e.n)+'</div>'+(e.note?'<p class="hint" style="margin:4px 0 0">'+esc(e.note)+'</p>':''):e?'<div class="tag">'+esc(musTxt(e))+' · '+esc(EQ[e.e]||e.e)+'</div><button type="button" class="guide-b" data-guide="'+esc(e.i)+'">'+(hasImg(e)?'동작 사진·설명':'동작 설명')+'</button>':'')+'<div class="sets">'+
+  return '<div class="ex" data-exn="'+esc(n)+'"><div class="exh"><h3>'+(g.size>1?'<button type="button" class="grip" data-grip aria-label="'+esc(n)+' 순서 바꾸기 (끌거나 위아래 화살표)" title="끌어서 순서 바꾸기"></button>':'')+esc(n)+'</h3><small>'+(pl?'<span class="prog">'+dn.length+'/'+ss.length+' 완료</span> · ':'')+(!dn.length?'계획만 있어요':km?'총 '+f1(km)+'km'+(mn?' · '+fmt(mn)+'분':''):ss.every(s=>skind(s)==='t')?'총 '+fmt(mn)+'분':dn.length+'세트 · 최고 '+f1(top)+'kg · 볼륨 '+fmt(v)+'kg')+'</small></div>'+(e&&e.c==='my'?'<div class="tag my">'+esc(e.n)+'</div>'+(e.note?'<p class="hint" style="margin:4px 0 0">'+esc(e.note)+'</p>':''):e?'<div class="tag">'+esc(musTxt(e))+' · '+esc(EQ[e.e]||e.e)+'</div><button type="button" class="guide-b" data-guide="'+esc(e.i)+'">'+(hasImg(e)?'동작 사진·설명':'동작 설명')+'</button>':'')+'<div class="sets">'+
   ss.map((s,i)=>'<span class="set '+(s.done===false?'plan':'done')+'"><button type="button" class="ck" data-ck="'+esc(s.id)+'" aria-pressed="'+(s.done!==false)+'" aria-label="'+(i+1)+'세트 '+(s.done===false?'완료 체크':'체크 해제')+'">'+(s.done===false?'':'✓')+'</button><i>'+(i+1)+'</i> <b>'+esc(skind(s)!=='w'?setTxt(s):(+s.kg?f1(s.kg)+'kg':'맨몸'))+'</b>'+(skind(s)!=='w'?'':' × '+esc(s.reps))+'<button class="x" data-del="'+esc(s.id)+'" aria-label="세트 삭제">×</button></span>').join('')+
   '<button class="addset" data-dup="'+esc(ss[ss.length-1].id)+'">'+(km||skind(ss[ss.length-1])==='t'?'+ 같은 기록':'+ 같은 세트')+'</button></div></div>'}).join('');
 }
@@ -925,6 +931,25 @@ $('workList').onclick=e=>{
  if(dup)edit(cur,d=>{const s=d.sets.find(s=>s.id===dup.dataset.dup);if(s){const i=d.sets.lastIndexOf(d.sets.filter(x=>x.ex===s.ex).pop());d.sets.splice(i+1,0,{...s,id:uid(),t:Date.now()})}});
 };
 
+const exOrder=(names,msg)=>edit(cur,d=>{const o=[...new Set([...names,...d.sets.map(s=>s.ex)])];d.sets=o.flatMap(n=>d.sets.filter(s=>s.ex===n))},msg||'운동 순서를 바꿨어요');
+$('workList').addEventListener('pointerdown',e=>{
+ const h=e.target.closest('[data-grip]');if(!h||e.button>0)return;e.preventDefault();
+ const box=$('workList'),it=h.closest('.ex'),start=[...box.querySelectorAll('.ex')].map(x=>x.dataset.exn);
+ let raf=0,lastY=e.clientY;it.classList.add('dragging');document.body.classList.add('dragging');
+ const place=y=>{const sib=[...box.querySelectorAll('.ex:not(.dragging)')];const nx=sib.find(x=>{const r=x.getBoundingClientRect();return y<r.top+r.height/2});box.insertBefore(it,nx||null)};
+ const scroll=()=>{const m=70,v=lastY<m?-(m-lastY)/4:lastY>innerHeight-m?(lastY-innerHeight+m)/4:0;if(v){scrollBy(0,v);place(lastY)}raf=requestAnimationFrame(scroll)};raf=requestAnimationFrame(scroll);
+ const mv=ev=>{lastY=ev.clientY;place(ev.clientY)};
+ const up=()=>{cancelAnimationFrame(raf);window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);
+  it.classList.remove('dragging');document.body.classList.remove('dragging');
+  const now=[...box.querySelectorAll('.ex')].map(x=>x.dataset.exn);if(now.join('\n')!==start.join('\n'))exOrder(now)};
+ window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);
+});
+$('workList').addEventListener('keydown',e=>{
+ const h=e.target.closest('[data-grip]');if(!h||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;e.preventDefault();
+ const l=[...$('workList').querySelectorAll('.ex')].map(x=>x.dataset.exn),n=h.closest('.ex').dataset.exn,i=l.indexOf(n),j=i+(e.key==='ArrowUp'?-1:1);
+ if(j<0||j>=l.length)return;l.splice(i,1);l.splice(j,0,n);exOrder(l,n+' '+(j+1)+'번째로 옮겼어요');
+ requestAnimationFrame(()=>{const b=[...$('workList').querySelectorAll('.ex')].find(x=>x.dataset.exn===n);b&&b.querySelector('[data-grip]').focus()});
+});
 const addWater=ml=>{if(ml>0)edit(cur,d=>d.water.push({id:uid(),ml,t:Date.now()}),'물 '+ml+'ml 추가')};
 document.querySelectorAll('[data-ml]').forEach(b=>b.onclick=()=>addWater(+b.dataset.ml));
 $('fWater').onsubmit=e=>{e.preventDefault();addWater(parseInt($('wCustom').value));$('wCustom').value=''};
