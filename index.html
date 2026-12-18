@@ -1141,7 +1141,7 @@ function hairD(F,s,st,h){const d=shade(h,-.25);
  else if(st==='spiky'){F(7,1,16,4,h);[[7,0],[8,-1],[8,0],[10,-2],[10,-1],[10,0],[11,0],[13,-2],[13,-1],[13,0],[12,0],[15,-1],[15,0],[16,0],[6,2],[6,3],[17,2],[17,3]].forEach(([x,y])=>s(x,y,h));s(9,5,h);s(14,5,h);s(10,1,d);s(13,2,d)}
  else if(st==='mohawk'){F(10,-3,13,4,h);F(10,-3,10,4,d);for(let x=7;x<=16;x++){if(x<10||x>13){s(x,3,shade(h,-.45))}}}
  else if(st==='bun'){F(7,1,16,4,h);F(6,3,6,9,h);F(17,3,17,9,h);F(10,-3,13,0,h);s(10,-3,null);s(13,-3,null);s(11,-2,d);s(8,5,h);s(15,5,h);F(14,0,14,0,'#F8F8F0')}
- else if(st==='afro'){F(5,-2,18,5,h);F(4,0,19,8,h);for(let y=-2;y<=8;y++)for(let x=4;x<=19;x++)if((x*3+y*5)%7===0&&(y<5||x<7||x>16))s(x,y,d);F(7,5,16,6,null);F(7,5,16,6,null)}
+ else if(st==='afro'){F(6,-3,17,-3,h);F(5,-2,18,4,h);F(4,0,6,10,h);F(17,0,19,10,h);s(3,3,h);s(3,6,h);s(20,3,h);s(20,6,h);for(let y=-2;y<=10;y++)for(let x=4;x<=19;x++)if((x*3+y*5)%7===0&&(y<4||x<7||x>16))s(x,y,d);s(8,5,h);s(15,5,h)}
  else if(st==='buzz'){F(7,1,16,3,h);F(6,3,6,5,h);F(17,3,17,5,h);for(let x=7;x<=16;x+=2)s(x,2,d)}
  else if(st==='bob'){F(7,1,16,4,h);F(5,3,6,11,h);F(17,3,18,11,h);F(8,5,15,5,h);s(10,5,d);s(13,5,d);F(5,11,6,11,d);F(17,11,18,11,d);s(9,2,shade(h,.2))}
  else if(st==='pony'){F(7,1,16,4,h);F(6,3,6,6,h);F(17,3,17,6,h);s(8,5,h);F(18,3,19,5,h);F(19,6,21,14,h);F(19,15,20,16,h);s(18,4,'#E84848');for(let y=7;y<=14;y+=2)s(20,y,d)}
@@ -1157,7 +1157,10 @@ function personL(M0,o,pose){const W0=o||{},M={...M0,style:(HAIRS[W0.hair]||{}).s
  F(9,7,9,8,'#283048');F(14,7,14,8,'#283048');s(9,7,'#4A5478');s(14,7,'#4A5478');s(8,9,shade(sk,-.08));s(15,9,shade(sk,-.08));s(8,10,'#F0A0A0');s(15,10,'#F0A0A0');F(11,10,12,10,sk2);if(pose==='sing'){F(11,10,12,11,'#8A3030')}
  const W=o||{};(BOTTOMS[W.bottom]||BOTTOMS.jeans).d(F,s,sk);(TOPS[W.top]||TOPS.tee_white).d(F,s,sk);(SHOES[W.shoes]||SHOES.sneakers).d(F,s,sk);
  F(9,5,10,5,shade(M.hair,-.3));F(13,5,14,5,shade(M.hair,-.3));
- hairD(F,s,(W.acc==='cap'||W.acc==='beanie'||W.acc==='crown')&&['spiky','mohawk','bun','afro','curly','wolf'].includes(M.style)?'short':M.style,M.hair);
+ const hat=W.acc==='cap'||W.acc==='beanie'; // 모자를 쓰면 모자 위로 솟는 부분만 잘라서 헤어스타일이 모자 밑으로 보여요
+ hairD(hat?(a,b,c,d,col)=>{if(d>=0)F(a,Math.max(b,0),c,d,col)}:F,hat?(x,y,c)=>{if(y>=0)s(x,y,c)}:s,M.style,M.hair);
+ if(hat){const h=M.hair,dk=shade(h,-.25);if(M.style==='spiky')[[5,3],[4,2],[5,4],[5,5],[4,5],[18,3],[19,2],[18,4],[18,5],[19,5]].forEach(([x,y])=>s(x,y,h));
+  else if(M.style==='mohawk'){F(17,3,18,9,h);s(18,10,dk);s(17,9,dk)}else if(M.style==='bun'){F(18,0,20,3,h);s(19,0,dk);s(18,4,'#F8F8F0')}}
  (ACCS[W.acc]||ACCS.none).d(F,s,sk);
  return P.outline()}
 /* 기타·베이스 몸통 모양 (10×10). 넥은 오른쪽 5·6번째 줄에 붙어요 */
