@@ -790,7 +790,7 @@ function renderWork(d){
   const dn=ss.filter(s=>s.done!==false),v=dn.reduce((a,s)=>a+(+s.kg||0)*(+s.reps||0),0),top=Math.max(0,...dn.map(s=>+s.kg||0)),km=dn.reduce((a,s)=>a+(+s.km||0),0),mn=dn.reduce((a,s)=>a+(+s.min||0),0),pl=ss.length-dn.length;
   const e=findEx(n,ss[0].eid);
   const st=!dn.length?'':km?f1(km)+'km'+(mn?' · '+fmt(mn)+'분':''):ss.every(s=>skind(s)==='t')?fmt(mn)+'분':(top?'최고 '+f1(top)+'kg · ':'')+'볼륨 '+fmt(v)+'kg';
-  const meta=[e&&e.c==='my'?esc(e.n):e?esc(musTxt(e))+' · '+esc(EQ[e.e]||e.e):'',st].filter(Boolean).join(' · ');
+  const rs=(ss.find(x=>x.rest)||{}).rest,meta=[e&&e.c==='my'?esc(e.n):e?esc(musTxt(e))+' · '+esc(EQ[e.e]||e.e):'',st,rs?'휴식 '+restTxt(rs):''].filter(Boolean).join(' · ');
   return '<div class="ex" data-exn="'+esc(n)+'" data-bk="'+esc(bkey)+'"><div class="exh"><h3>'+(g.size>1?'<button type="button" class="grip" data-grip aria-label="'+esc(n)+(occT[n]>1?' '+oc+'번째':'')+' 순서 바꾸기 (끌거나 위아래 화살표)" title="끌어서 순서 바꾸기"></button>':'')+'<span class="exn">'+esc(n)+'</span>'+(occT[n]>1?'<span class="occ">'+oc+'번째</span>':'')+'</h3><span class="prog'+(pl?'':' all')+'">'+dn.length+'/'+ss.length+'</span></div>'
    +'<div class="exm">'+(meta?'<span>'+meta+'</span>':'')+(e&&e.c!=='my'?'<button type="button" class="gl" data-guide="'+esc(e.i)+'">'+(hasImg(e)?'사진·설명':'설명')+'</button>':'')+'</div>'+(e&&e.c==='my'&&e.note?'<p class="hint" style="margin:4px 0 0">'+esc(e.note)+'</p>':'')+'<div class="sets">'+
   ss.map((s,i)=>'<span class="set '+(s.done===false?'plan':'done')+'"'+(ss.length>1?' data-sid="'+esc(s.id)+'" title="끌어서 세트 순서 바꾸기"':'')+'><button type="button" class="ck" data-ck="'+esc(s.id)+'" aria-pressed="'+(s.done!==false)+'" aria-label="'+(i+1)+'세트 '+(s.done===false?'완료 체크':'체크 해제')+'">'+(s.done===false?'':'✓')+'</button><i>'+(i+1)+'</i> <button type="button" class="sv" data-edit="'+esc(s.id)+'" aria-label="'+(i+1)+'세트 수정: '+esc(setTxt(s))+'"><b>'+esc(skind(s)!=='w'?setTxt(s):(+s.kg?f1(s.kg)+'kg':'맨몸'))+'</b>'+(skind(s)!=='w'?'':' × '+esc(s.reps))+(s.km!=null&&+s.spd?'<small class="spd">'+f1(s.spd)+'km/h</small>':'')+'</button><button class="x" data-del="'+esc(s.id)+'" aria-label="세트 삭제">×</button></span>').join('')+
@@ -989,7 +989,7 @@ $('gClose').onclick=()=>$('gDlg').close();
 $('gDlg').onclick=e=>{if(e.target===$('gDlg'))$('gDlg').close()};
 $('workList').onclick=e=>{
  const ck=e.target.closest('[data-ck]');if(ck){const d0=day(cur),s0=d0.sets.find(x=>x.id===ck.dataset.ck);if(!s0)return;const on=s0.done===false,same=d0.sets.filter(x=>bk(x)===bk(s0)),i=same.indexOf(s0)+1;
-  if(on)restAuto();edit(cur,d=>{const x=d.sets.find(y=>y.id===s0.id);if(on){delete x.done;x.t=Date.now()}else x.done=false},on?s0.ex+' '+i+'세트 완료! ('+(same.filter(x=>x.done!==false).length+1)+'/'+same.length+')':s0.ex+' '+i+'세트 체크 해제');return}
+  if(on)restAuto((same.find(x=>x.rest)||{}).rest);edit(cur,d=>{const x=d.sets.find(y=>y.id===s0.id);if(on){delete x.done;x.t=Date.now()}else x.done=false},on?s0.ex+' '+i+'세트 완료! ('+(same.filter(x=>x.done!==false).length+1)+'/'+same.length+')':s0.ex+' '+i+'세트 체크 해제');return}
  if(e.target.closest('[data-rtup]')){const rd=rtDiff(day(cur));if(!rd)return;const items=rd.cu.map(mkItem);edit(cur,d=>{d.rt.base=rd.cu;delete d.rt.skip});setSettings(st=>{st.routines=(st.routines||[]).map(x=>x.id===rd.r.id?{...x,items}:x)},'"'+rd.r.name+'" 루틴을 오늘 운동으로 업데이트했어요');return}
  if(e.target.closest('[data-rtskip]')){const rd=rtDiff(day(cur));if(!rd)return;edit(cur,d=>{d.rt.skip=rd.sig});toast('루틴은 그대로 두고 오늘만 바꿨어요. 더 바꾸면 다시 물어볼게요');return}
  const sve=e.target.closest('[data-edit]');if(sve){if(Date.now()-sJust>400)openSet(sve.dataset.edit);return}
@@ -1064,6 +1064,7 @@ $('fSet').onsubmit=e=>{e.preventDefault();const d0=day(cur),s0=d0.sets.find(x=>x
 };
 /* ---------- rest timer ---------- */
 var REST=[[0,'끔'],[30,'30초'],[60,'1분'],[90,'1분 30초'],[120,'2분'],[180,'3분']];
+function restTxt(t){return (t>=60?Math.floor(t/60)+'분':'')+(t%60?(t>=60?' ':'')+(t%60)+'초':'')}
 function restSec(){const v=settings.rest;return typeof v==='number'?v:90}
 let rEnd=+localStorage.getItem('restEnd')||0,rTot=+localStorage.getItem('restTot')||0,rInt=0,rDoneT=0,actx=null;
 const mmss=t=>{t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -1072,7 +1073,7 @@ function beep(){try{actx=actx||new (window.AudioContext||window.webkitAudioConte
 function restStart(sec){if(!(sec>0))return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(_){}
  rTot=sec;rEnd=Date.now()+sec*1000;rDoneT=0;localStorage.setItem('restEnd',rEnd);localStorage.setItem('restTot',rTot);restTick();clearInterval(rInt);rInt=setInterval(restTick,250)}
 function restStop(){rEnd=0;rDoneT=0;localStorage.removeItem('restEnd');clearInterval(rInt);$('rest').hidden=true;$('rest').classList.remove('over');document.body.classList.remove('resting')}
-const restAuto=()=>restStart(restSec());
+const restAuto=sec=>restStart(restSec()?(+sec||restSec()):0);
 function restTick(){if(!rEnd)return restStop();const left=(rEnd-Date.now())/1000,el=$('rest');el.hidden=false;document.body.classList.add('resting');
  if(left>0){el.classList.remove('over');$('restL').textContent='휴식';$('restT').textContent=mmss(left);$('restBar').style.width=Math.max(0,Math.min(100,100*left/rTot))+'%';return}
  if(!rDoneT){rDoneT=Date.now();if(-left<5){beep();if(navigator.vibrate)try{navigator.vibrate([200,100,200])}catch(_){};bandSay('휴식 끝! 다음 세트 가자!')}}
@@ -1192,6 +1193,14 @@ const PRESETS=[{id:'pre_push',name:'밀기 (가슴·어깨·삼두)',items:[
  {ex:'러닝머신 걷기',eid:'Walking_Treadmill',list:[{km:3,min:30,spd:6}]}]}];
 PRESETS.forEach(r=>r.items=r.items.map(it=>{const l=it.list,x=l[l.length-1],o={...it,sets:l.length};if(x.km!=null){o.km=x.km;o.min=x.min}else if(x.reps==null)o.tm=x.min;else{o.kg=x.kg;o.reps=x.reps}return o}));
 const rtSum=r=>r.items.map(i=>esc(i.ex)+' '+i.sets+'세트').join(' · ');
+PRESETS.push({id:'pre_pull',name:'당기기 (등·후면 어깨·이두)',items:[
+ {ex:'러닝머신 걷기',eid:'Walking_Treadmill',list:[{km:0.5,min:5,spd:6}]},
+ {ex:'바벨 벤트오버 로우',eid:'Bent_Over_Barbell_Row',list:PW(20,6,3),rest:150},
+ {ex:'랫풀다운 (와이드그립)',eid:'Wide-Grip_Lat_Pulldown',list:PW(25,8,3),rest:120},
+ {ex:'시티드 케이블 로우',eid:'Seated_Cable_Rows',list:PW(25,10,2),rest:90},
+ {ex:'페이스풀',eid:'Face_Pull',list:PW(10,12,3),rest:60},
+ {ex:'덤벨 컬',eid:'Dumbbell_Bicep_Curl',list:PW(5,10,3),rest:60},
+ {ex:'러닝머신 걷기',eid:'Walking_Treadmill',list:[{km:3,min:30,spd:6}]}].map(it=>{const l=it.list,x=l[l.length-1],o={...it,sets:l.length};if(x.km!=null){o.km=x.km;o.min=x.min}else{o.kg=x.kg;o.reps=x.reps}return o})});
 const PREFIX=[[0.5,5,{km:0.5,min:5,spd:6}],[6,30,{km:3,min:30,spd:6}]];
 const preStale=r=>r&&r.id==='pre_push'&&r.items.some(it=>(it.list||[]).some(v=>PREFIX.some(([k,m])=>v.km===k&&v.min===m&&!v.spd)));
 function renderRoutines(d){
@@ -1220,16 +1229,16 @@ function loadRt(r){
   const oc={};for(const it of r.items){const tl=itemList(it),k=lkind(tl[0]),o=oc[it.ex]=(oc[it.ex]||0)+1,p=prevOf(it.ex,cur+'~');let ps=[];
    if(p){const bl=[];const gm=new Map();p.ss.forEach(x=>{const q=bk(x);if(!gm.has(q)){gm.set(q,[]);bl.push(gm.get(q))}gm.get(q).push(x)});if(o<=bl.length)ps=bl[o-1].filter(x=>skind(x)===k)}
    if(ps.length)src.add(p.k);const blk=uid();
-   tl.forEach((tv,i)=>{const v=ps.length?sv(ps[Math.min(i,ps.length-1)]):tv;d.sets.push({id:uid(),ex:it.ex,eid:it.eid||null,blk,...(k==='w'?{kg:v.kg,reps:v.reps}:k==='t'?{min:v.min}:{km:v.km,min:v.min,...(v.spd?{spd:v.spd}:{})}),t:Date.now(),done:false});n++})}
+   tl.forEach((tv,i)=>{const v=ps.length?sv(ps[Math.min(i,ps.length-1)]):tv;d.sets.push({id:uid(),ex:it.ex,eid:it.eid||null,blk,...(it.rest?{rest:it.rest}:{}),...(k==='w'?{kg:v.kg,reps:v.reps}:k==='t'?{min:v.min}:{km:v.km,min:v.min,...(v.spd?{spd:v.spd}:{})}),t:Date.now(),done:false});n++})}
   d.rt={id:r.id,name:r.name,pre};d.rt.base=dayItems(d)},'"'+r.name+'" 루틴 불러옴');
  const ks=[...src].sort();toast('"'+r.name+'" '+n+'세트를 계획에 담았어요'+(ks.length?' · '+ks.map(k=>{const t=parse(k);return(t.getMonth()+1)+'/'+t.getDate()}).join(', ')+' 기록 기준':''));};
 /* routine sync helpers */
 const sv=s=>skind(s)==='t'?{min:+s.min||0}:s.km!=null?{km:+s.km||0,min:+s.min||0,...(+s.spd?{spd:+s.spd}:{})}:{kg:+s.kg||0,reps:+s.reps||0};
 const lkind=v=>v.km!=null?'d':v.reps==null?'t':'w';
 const itemList=it=>Array.isArray(it.list)&&it.list.length?it.list:Array.from({length:it.sets||1},()=>it.tm!=null?{min:+it.tm||0}:it.km!=null?{km:+it.km||0,min:+it.min||0}:{kg:+it.kg||0,reps:+it.reps||0});
-const dayItems=(d,excl)=>{const ex=new Set(excl||(d.rt&&d.rt.pre)||[]),g=new Map();for(const x of d.sets){if(ex.has(x.id))continue;const q=bk(x),it=g.get(q)||{ex:x.ex,eid:x.eid||null,list:[]};it.list.push(sv(x));g.set(q,it)}return[...g.values()]};
+const dayItems=(d,excl)=>{const ex=new Set(excl||(d.rt&&d.rt.pre)||[]),g=new Map();for(const x of d.sets){if(ex.has(x.id))continue;const q=bk(x),it=g.get(q)||{ex:x.ex,eid:x.eid||null,list:[]};it.list.push(sv(x));if(x.rest&&!it.rest)it.rest=x.rest;g.set(q,it)}return[...g.values()]};
 const kz=l=>{const c={};return l.map(x=>{const o=c[x.ex]=(c[x.ex]||0)+1;return{...x,k:x.ex+'#'+o,lb:x.ex+(o>1?' ('+o+'번째)':'')}})};
-const mkItem=it=>{const l=it.list,x=l[l.length-1],o={ex:it.ex,eid:it.eid||null,sets:l.length,list:l};const k=lkind(x);if(k==='t')o.tm=x.min;else if(k==='d'){o.km=x.km;o.min=x.min}else{o.kg=x.kg;o.reps=x.reps}return o};
+const mkItem=it=>{const l=it.list,x=l[l.length-1],o={ex:it.ex,eid:it.eid||null,sets:l.length,list:l,...(it.rest?{rest:it.rest}:{})};const k=lkind(x);if(k==='t')o.tm=x.min;else if(k==='d'){o.km=x.km;o.min=x.min}else{o.kg=x.kg;o.reps=x.reps}return o};
 function rtDiff(d){
  if(!d.rt||!d.rt.base)return null;const r=(settings.routines||[]).find(x=>x.id===d.rt.id);if(!r)return null;
  const cu0=dayItems(d),sig=JSON.stringify(cu0);if(sig===JSON.stringify(d.rt.base)||sig===d.rt.skip||!cu0.length)return null;
