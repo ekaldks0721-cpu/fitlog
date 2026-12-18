@@ -273,7 +273,7 @@ nav a .pxi svg{width:18px;height:18px}
 .coinTop .pxi svg{width:18px;height:18px}
 .stage{position:relative;border:3px solid var(--px-line);box-shadow:5px 5px 0 var(--px-line);line-height:0;cursor:pointer;margin-bottom:18px;background:#14101C}
 .stage svg{width:100%;height:auto;display:block;image-rendering:pixelated}
-.stage .bbub{left:50%;top:10px;bottom:auto;transform:translateX(-50%);line-height:1.45}
+.stage .bbub{left:50%;top:16%;bottom:auto;transform:translateX(-50%);line-height:1.45}
 .bbub{position:absolute;white-space:pre-line;width:max-content;max-width:min(78vw,16rem);word-break:keep-all;font-size:14px;background:var(--px-bg);color:var(--px-ink);border:2px solid var(--px-line);box-shadow:3px 3px 0 var(--px-line);padding:.25rem .6rem;pointer-events:none}
 .bbub[hidden]{display:none}
 .bhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
@@ -1255,18 +1255,30 @@ const LT_LV=[['없음',0],['작업등',40],['파 라이트',100],['컬러 LED',2
 const VENS=[['차고',0,0,0],['지하 합주실',80,10,1],['동네 라이브 클럽',250,40,2],['홍대 라이브홀',600,100,2],['콘서트홀',1200,200,3],['아레나',2500,400,3],['스타디움',5000,800,5]]; // 이름, 값, 필요 파워, 배경
 const FESTS=[ // id, 이름, 지역, 필요 팬, 필요 파워, 출연비, 무대 배경, 팔찌 색
  ['zandari','잔다리 페스타','서울 · 마포',500,30,100,'club',['#F8C838','#283048'],'ZANDARI'],
+ ['letsrock','렛츠락 페스티벌','서울 · 난지',1000,45,120,'field',['#F07830','#283048'],'LETS ROCK'],
  ['greenplugged','그린플러그드 서울','서울 · 난지',1500,60,150,'field',['#58B058','#F8F8F0'],'GREEN PLUGGED'],
+ ['seouljazz','서울재즈페스티벌','서울 · 올림픽공원',2200,80,200,'city',['#283878','#F8C838'],'SEOUL JAZZ'],
  ['busan','부산국제록페스티벌','부산 · 삼락',3000,100,250,'field',['#4878E8','#F8C838'],'BUSAN ROCK'],
+ ['jisan','지산 밸리 록 페스티벌','경기 · 이천',4500,125,300,'mount',['#3A8A58','#F8F8F0'],'VALLEY ROCK'],
  ['pentaport','인천 펜타포트 록 페스티벌','인천 · 송도',6000,150,350,'mud',['#E84848','#283048'],'PENTAPORT'],
+ ['megaport','메가포트 페스티벌','대만 · 가오슝',8000,185,400,'sea',['#38A8C8','#F8F8F0'],'MEGAPORT'],
  ['dmz','DMZ 피스트레인','강원 · 철원',10000,220,450,'mount',['#88C070','#4A3424'],'PEACE TRAIN'],
+ ['rockinjapan','록 인 재팬','일본 · 히타치나카',12500,260,520,'field',['#E84848','#F8F8F0'],'ROCK IN JAPAN'],
  ['summersonic','서머소닉','일본 · 도쿄',15000,300,600,'city',['#F8E048','#E84848'],'SUMMER SONIC'],
+ ['exit','엑시트 페스티벌','세르비아 · 노비사드',20000,350,700,'castle',['#202028','#F8C838'],'EXIT'],
  ['fujirock','후지 록 페스티벌','일본 · 나에바',25000,400,800,'mount',['#283878','#F8F8F0'],'FUJI ROCK'],
+ ['primavera','프리마베라 사운드','스페인 · 바르셀로나',32000,470,900,'sea',['#F8F8F0','#E84848'],'PRIMAVERA'],
  ['lolla','롤라팔루자','미국 · 시카고',40000,550,1000,'city',['#E070B0','#58C8E8'],'LOLLAPALOOZA'],
+ ['bonnaroo','보나루','미국 · 테네시',50000,620,1100,'field',['#F8A030','#7848A8'],'BONNAROO'],
  ['reading','레딩 페스티벌','영국 · 레딩',60000,700,1200,'field',['#202028','#E84848'],'READING'],
+ ['roskilde','로스킬레 페스티벌','덴마크 · 로스킬레',75000,780,1350,'field',['#F08830','#202028'],'ROSKILDE'],
  ['wacken','바켄 오픈 에어','독일 · 바켄',90000,850,1500,'metal',['#202028','#C8C8D0'],'WACKEN'],
+ ['download','다운로드 페스티벌','영국 · 도닝턴',110000,920,1650,'metal',['#E84848','#202028'],'DOWNLOAD'],
  ['coachella','코첼라','미국 · 인디오',130000,1000,1800,'desert',['#F898B8','#F8C838'],'COACHELLA'],
- ['glasto','글래스톤베리','영국 · 필튼',200000,1200,2500,'pyramid',['#58B058','#9858C8'],'GLASTONBURY']];
-const RANK=[[0,'무명 밴드'],[300,'동네 밴드'],[1500,'인디 신예'],[6000,'클럽 헤드라이너'],[25000,'페스티벌 단골'],[90000,'국민 밴드'],[200000,'월드 스타']];
+ ['hellfest','헬페스트','프랑스 · 클리송',160000,1100,2100,'metal',['#8A1818','#F8C838'],'HELLFEST'],
+ ['glasto','글래스톤베리','영국 · 필튼',200000,1200,2500,'pyramid',['#58B058','#9858C8'],'GLASTONBURY'],
+ ['rockinrio','록 인 리우','브라질 · 리우데자네이루',300000,1500,3500,'sea',['#F8C838','#2A9848'],'ROCK IN RIO']];
+const RANK=[[0,'무명 밴드'],[300,'동네 밴드'],[1500,'인디 신예'],[6000,'클럽 헤드라이너'],[25000,'페스티벌 단골'],[90000,'국민 밴드'],[200000,'월드 스타'],[300000,'록의 전설']];
 const W=192,H=108,FL=80;
 function venueBG(v,f){let s='';
  if(v===0){s+=R(0,0,W,FL,'#6A7488');for(let y=6;y<FL;y+=6)s+=R(0,y,W,1,'#5C6578');s+=R(60,8,72,FL-8,OL)+R(62,10,68,FL-10,'#8A93A6');for(let y=16;y<FL;y+=8)s+=R(62,y,68,1,'#6A7488');s+=R(8,20,20,14,OL)+R(9,21,18,12,'#9AC8F0')+R(18,21,1,12,OL)+R(9,27,18,1,OL);s+=R(0,FL,W,H-FL,'#9A9A9A');for(let x=0;x<W;x+=24)s+=R(x,FL,1,H-FL,'#8A8A8A')}
@@ -1305,7 +1317,7 @@ function crowd(n,f){if(!n)return '';let s='';const sk=['#F8C8A0','#E8A878','#C88
 function festBG(F,f){const ty=F[6];let s='';
  if(ty==='club')return venueBG(2,f)+banner(F,f);
  const sky={field:['#F8A060','#F08860','#D87070','#A86080','#785890'],mud:['#8890A0','#7A8292','#6C7484','#5E6676','#505868'],mount:['#78B8F0','#88C0F0','#98C8F0','#A8D0F0','#B8D8F0'],
-  city:['#F0A070','#D88070','#A86880','#785880','#504868'],desert:['#F8B088','#F898A0','#E888B0','#B878B0','#8868A8'],pyramid:['#283878','#304088','#3A4A98','#4858A8','#5868B0'],metal:['#100810','#180C14','#20101A','#281420','#301828']}[ty];
+  city:['#F0A070','#D88070','#A86880','#785880','#504868'],desert:['#F8B088','#F898A0','#E888B0','#B878B0','#8868A8'],pyramid:['#283878','#304088','#3A4A98','#4858A8','#5868B0'],sea:['#58A8F0','#70B8F0','#88C8F0','#A0D8F0','#B8E0F0'],castle:['#181838','#202048','#282858','#303068','#383878'],metal:['#100810','#180C14','#20101A','#281420','#301828']}[ty];
  sky.forEach((c,i)=>s+=R(0,i*10,W,10,c));s+=R(0,50,W,FL-50,sky[4]);
  if(ty==='field')s+=R(0,52,W,FL-52,'#6AA858')+R(0,50,60,4,'#78B868')+R(130,48,62,6,'#78B868')+R(150,20,10,10,'#F8E080');
  if(ty==='mud'){s+=R(0,54,W,FL-54,'#7A6848');for(let i=0;i<30;i++){const x=(i*29+(f?7:0))%W,y=(i*17+(f?5:0))%54;s+=R(x,y,1,3,'#C8D8F0')}}
@@ -1316,9 +1328,13 @@ function festBG(F,f){const ty=F[6];let s='';
   [[14,30],[40,34],[176,32]].forEach(([x,y])=>{s+=R(x,y,2,56-y,'#5A3A28');s+=R(x-5,y-1,12,2,'#2A6A3A')+R(x-3,y-3,8,2,'#2A6A3A')+R(x-6,y+1,3,2,'#2A6A3A')+R(x+5,y+1,3,2,'#2A6A3A')})}
  if(ty==='pyramid'){for(let i=0;i<30;i++)s+=R((i*53)%W,(i*23)%40,1,1,'#F8F8F0');s+=R(0,56,W,FL-56,'#3A5A38');
   for(let y=4;y<FL;y++){const hw=(y-4)*1.05|0;s+=R(96-hw,y,1,1,'#B8B8C8');s+=R(96+hw,y,1,1,'#B8B8C8');if(y%10===0)s+=R(96-hw,y,hw*2,1,'#8888A0')}s+=R(94,0,5,6,'#E84848')}
+ if(ty==='sea'){s+=R(150,12,12,12,'#F8E880')+R(152,10,8,16,'#F8E880');s+=R(0,44,W,12,'#3888C8');for(let x=(f?3:0);x<W;x+=12)s+=R(x,47+(x/12|0)%3*3,5,1,'#B8E0F8');s+=R(0,56,W,FL-56,'#E8D098');
+  [[16,30],[176,28]].forEach(([x,y])=>{s+=R(x,y,2,56-y,'#7A5A38');s+=R(x-6,y-1,14,2,'#2A8A48')+R(x-4,y-3,10,2,'#2A8A48')+R(x-7,y+1,3,3,'#2A8A48')+R(x+6,y+1,3,3,'#2A8A48')})}
+ if(ty==='castle'){for(let i=0;i<28;i++)s+=R((i*61)%W,(i*19)%34,1,1,'#F8F8F0');s+=R(160,8,8,8,'#F0F0D8');s+=R(0,30,W,FL-30,'#4A4850');for(let x=0;x<W;x+=8)s+=R(x,26,5,4,'#4A4850');
+  for(const x of [8,150]){s+=R(x,14,30,16,'#56545E');for(let k=0;k<30;k+=7)s+=R(x+k,10,4,4,'#56545E')}for(let y=34;y<56;y+=5)for(let x=(y%10?0:6);x<W;x+=12)s+=R(x,y,8,1,'#3A3840');s+=R(0,56,W,FL-56,'#2A3A2A')}
  if(ty==='metal'){s+=R(0,56,W,FL-56,'#1A1418');for(let x=0;x<W;x+=3){const hh=40+((x*7)%9);s+=R(x,hh,3,56-hh,'#0A0608')}}
  if(ty!=='pyramid')s+=R(10,4,W-20,6,'#283048')+R(12,10,3,FL-10,'#505868')+R(W-15,10,3,FL-10,'#505868');
- s+=R(0,FL,W,H-FL,ty==='mud'?'#5A4A30':ty==='desert'?'#B89060':'#2A2438')+R(0,FL-2,W,5,'#3A3A44');
+ s+=R(0,FL,W,H-FL,ty==='mud'?'#5A4A30':ty==='desert'||ty==='sea'?'#B89060':'#2A2438')+R(0,FL-2,W,5,'#3A3A44');
  if(ty==='metal')for(const x of [4,180])for(let i=0;i<4;i++)s+=R(x+i*2,FL-8-((i+(f?1:0))%2)*4,2,8,i%2?'#F8C838':'#E84848');
  return s+banner(F,f)}
 function banner(F,f){const w=Math.min(120,F[8].length*5+12),x=(W-w)/2|0;return R(x,2,w,11,OL)+R(x+1,3,w-2,9,F[7][0])+'<text x="'+(W/2)+'" y="10" text-anchor="middle" style="font:bold 6.5px Galmuri11,sans-serif;fill:'+F[7][1]+'">'+esc(F[8])+'</text>'}
