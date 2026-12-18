@@ -6,7 +6,7 @@
 <title>운동밀림의왕</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="favicon.png"><meta name="theme-color" content="#4878E8">
 <script src="config.js"></script>
-<meta name="claude:search" content="운동과 건강을 하루 단위로 기록하는 개인 트래커 앱. 887개 운동 목록을 부위·기구로 골라 시작·끝 자세 사진과 영어 동작 설명을 보며 무게·횟수·세트를 기록하고, 운동 루틴을 템플릿으로 저장해 한 번에 불러오고, 물 섭취량, 식약처 음식 2,126가지와 스타벅스·파리바게뜨·도미노피자 등 프랜차이즈 128곳 메뉴 15,000여 가지, 과자·라면·음료 등 가공식품 32만여 가지 칼로리 검색과 인분·그램 단위 양 조절, 자주 먹는 음식 버튼으로 빠르게 넣는 식단과 칼로리·단백질, 체중과 인바디(골격근량, 체지방률)를 입력해 추이와 주간 부위별 세트 수와 운동 일수·세트·물·식단 주간 목표 달성률을 확인한다. 파란 헤더에 오늘 요약 수치, 탭으로 나뉜 기록 화면, 물컵 그림과 막대·선 그래프가 있다. 헬스 다이어리, 운동 로그, 식단 일기, 체성분 기록장.">
+<meta name="claude:search" content="운동과 건강을 하루 단위로 기록하는 개인 트래커 앱. 887개 운동 목록을 부위·기구로 골라 시작·끝 자세 사진과 한국어 동작 설명을 보며 무게·횟수·세트를 기록하고, 운동 루틴을 템플릿으로 저장해 한 번에 불러오고, 물 섭취량, 식약처 음식 2,126가지와 스타벅스·파리바게뜨·도미노피자 등 프랜차이즈 128곳 메뉴 15,000여 가지, 과자·라면·음료 등 가공식품 32만여 가지 칼로리 검색과 인분·그램 단위 양 조절, 자주 먹는 음식 버튼으로 빠르게 넣는 식단과 칼로리·단백질, 체중과 인바디(골격근량, 체지방률)를 입력해 추이와 주간 부위별 세트 수와 운동 일수·세트·물·식단 주간 목표 달성률을 확인한다. 파란 헤더에 오늘 요약 수치, 탭으로 나뉜 기록 화면, 물컵 그림과 막대·선 그래프가 있다. 헬스 다이어리, 운동 로그, 식단 일기, 체성분 기록장.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
 <style>
@@ -546,7 +546,7 @@ nav a .pxi svg{width:18px;height:18px}
    <p class="hint" id="bkMsg" role="status"></p>
   </div>
  </section>
- <p class="credit">운동 목록 887개: <a href="https://github.com/yuhonas/free-exercise-db">free-exercise-db</a> (퍼블릭 도메인). 동작 사진과 영어 설명도 같은 곳에서 가져왔고, 한국어 이름은 이 앱에서 붙였어요. 글꼴: <a href="fonts/Galmuri-LICENSE.txt">Galmuri11</a> (SIL OFL 1.1, © Lee Minseo). 밴드 그림은 이 앱에서 직접 그렸어요.</p>
+ <p class="credit">운동 목록 887개: <a href="https://github.com/yuhonas/free-exercise-db">free-exercise-db</a> (퍼블릭 도메인). 동작 사진과 설명도 같은 곳에서 가져왔고, 한국어 이름과 설명 번역은 이 앱에서 붙였어요. 글꼴: <a href="fonts/Galmuri-LICENSE.txt">Galmuri11</a> (SIL OFL 1.1, © Lee Minseo). 밴드 그림은 이 앱에서 직접 그렸어요.</p>
  <section id="v-band" hidden>
   <div id="bShop">
    <div class="bhead"><h2 id="bTitle" style="margin:0">밴드</h2><span class="hint" style="margin:0">무대를 누르면 관객이 환호해요</span></div>
@@ -748,14 +748,14 @@ function showInfo(){
  const g=$('exGuide');if(!e||e.c==='my'){g.innerHTML='';g.dataset.eid=''}else if(g.dataset.eid!==e.i)fillGuide(g,e,false);
 }
 let GUIDE=null,gP=null;
-const loadGuide=()=>gP||(gP=fetch('guide.json').then(r=>r.ok?r.json():{}).catch(()=>({})).then(g=>GUIDE=g));
+const loadGuide=()=>gP||(gP=fetch('guide_ko.json').then(r=>r.ok?r.json():{}).catch(()=>({})).then(g=>GUIDE=g));
 const infoHTML=e=>e.c==='my'?'<span>'+esc(e.n)+'</span><span>기록: '+MODES[e.mode]+'</span>'+(e.note?'<span>'+esc(e.note)+'</span>':''):'<span>주 타깃: '+esc(musTxt(e))+'</span>'+(e.s.length?'<span>보조: '+esc(e.s.map(m=>MUS[m]||m).join(', '))+'</span>':'')+'<span>'+esc(EQ[e.e]||e.e)+'</span><span>'+esc(CAT[e.c]||e.c)+'</span>';
 const hasImg=e=>Number.isInteger(e.g);
 const imgHTML=e=>hasImg(e)?'<figure class="gimg"><div class="spr" role="img" aria-label="'+esc(e.k)+' 동작 사진: 시작 자세와 끝 자세" style="background-image:url(s/'+String(e.g/10|0).padStart(2,'0')+'.webp);background-position:0 '+(e.g%10)/9*100+'%"></div><figcaption><span>← 시작 자세</span><span>끝 자세 →</span></figcaption></figure>':'';
 function stepsHTML(e,open){
  if(!GUIDE)return '<p class="hint">동작 설명을 불러오는 중…</p>';
  const st=GUIDE[e.i];
- return st&&st.length?'<details class="steps"'+(open?' open':'')+'><summary>동작 설명 (영어) · '+st.length+'단계</summary><ol lang="en">'+st.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol></details>':(hasImg(e)?'':'<p class="hint">이 운동은 사진과 설명이 없어요.</p>');
+ return st&&st.length?'<details class="steps"'+(open?' open':'')+'><summary>동작 설명 · '+st.length+'단계</summary><ol>'+st.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol></details>':(hasImg(e)?'':'<p class="hint">이 운동은 사진과 설명이 없어요.</p>');
 }
 function fillGuide(box,e,open){
  box.innerHTML=imgHTML(e)+'<div class="gs">'+stepsHTML(e,open)+'</div>';
