@@ -1375,7 +1375,7 @@ const ACCS={
  star_glasses:{n:'별 선글라스',c:40,d:(F,s)=>{const c='#F878B8';[[8,6],[9,7],[10,6],[8,8],[10,8],[9,8],[9,6],[13,6],[14,7],[15,6],[13,8],[15,8],[14,8],[14,6]].forEach(([x,y])=>s(x,y,c));s(9,7,'#F8E048');s(14,7,'#F8E048');s(11,7,c);s(12,7,c)}},
  crown:{n:'왕관',c:200,d:(F,s)=>{F(8,-1,15,1,GD);[[8,-3],[8,-2],[11,-3],[12,-3],[11,-2],[12,-2],[15,-3],[15,-2]].forEach(([x,y])=>s(x,y,GD));s(11,0,'#E84848');s(12,0,'#E84848');s(9,0,'#58A8F0');s(14,0,'#58C058')}}};
 const HAIRS={h_short:{n:'짧은 머리',c:0,st:'short'},h_spiky:{n:'삐죽 머리',c:0,st:'spiky'},h_long:{n:'긴 생머리',c:0,st:'long'},h_mohawk:{n:'모히칸',c:0,st:'mohawk'},h_bun:{n:'똥머리',c:0,st:'bun'},
- h_buzz:{n:'버즈컷',c:30,st:'buzz'},h_bob:{n:'단발 보브',c:40,st:'bob'},h_pony:{n:'포니테일',c:40,st:'pony'},h_curly:{n:'곱슬 머리',c:60,st:'curly'},h_twin:{n:'양갈래',c:60,st:'twin'},h_wolf:{n:'울프컷',c:70,st:'wolf'},h_afro:{n:'아프로',c:80,st:'afro'}};
+ h_buzz:{n:'버즈컷',c:30,st:'buzz'},h_bob:{n:'단발 보브',c:40,st:'bob'},h_mid:{n:'중단발',c:50,st:'mid'},h_pony:{n:'포니테일',c:40,st:'pony'},h_curly:{n:'곱슬 머리',c:60,st:'curly'},h_twin:{n:'양갈래',c:60,st:'twin'},h_wolf:{n:'울프컷',c:70,st:'wolf'},h_afro:{n:'아프로',c:80,st:'afro'}};
 const DYES={c_nat:{n:'원래 색',c:0},c_black:{n:'흑발',c:20,col:'#2A2430'},c_brown:{n:'갈색',c:20,col:'#7A4A2A'},c_blond:{n:'금발',c:40,col:'#F0D060'},c_plat:{n:'백금발',c:60,col:'#F0ECD8'},c_silver:{n:'은발',c:60,col:'#B8C0C8'},
  c_red:{n:'빨강',c:50,col:'#D83838'},c_pink:{n:'분홍',c:50,col:'#F088C0'},c_blue:{n:'파랑',c:50,col:'#4870E0'},c_green:{n:'초록',c:50,col:'#48B058'},c_purple:{n:'보라',c:60,col:'#9058D0'},c_orange:{n:'주황',c:50,col:'#F08838'}};
 const WARD={hair:HAIRS,dye:DYES,top:TOPS,bottom:BOTTOMS,shoes:SHOES,acc:ACCS},SLOTN={hair:'헤어스타일',dye:'헤어 컬러',top:'상의',bottom:'하의',shoes:'신발',acc:'소품'};
@@ -1390,6 +1390,7 @@ function hairD(F,s,st,h){const d=shade(h,-.25);
  else if(st==='pony'){F(7,1,16,4,h);F(6,3,6,6,h);F(17,3,17,6,h);s(8,5,h);F(18,3,19,5,h);F(19,6,21,14,h);F(19,15,20,16,h);s(18,4,'#E84848');for(let y=7;y<=14;y+=2)s(20,y,d)}
  else if(st==='curly'){F(6,-1,17,4,h);F(5,1,5,10,h);F(18,1,18,10,h);for(let x=6;x<=17;x+=2)s(x,-2,h);for(let y=0;y<=10;y+=2){s(4,y,h);s(19,y,h)}s(8,5,h);s(15,5,h);for(let y=-1;y<=10;y++)for(let x=4;x<=19;x++)if((x+y*2)%5===0&&(y<5||x<7||x>16))s(x,y,d)}
  else if(st==='twin'){F(7,1,16,4,h);F(6,3,6,6,h);F(17,3,17,6,h);F(8,5,9,5,h);F(14,5,15,5,h);F(3,5,5,17,h);F(18,5,20,17,h);s(3,17,null);s(20,17,null);s(5,4,'#E84848');s(18,4,'#E84848');for(let y=7;y<=15;y+=3){s(4,y,d);s(19,y,d)}}
+ else if(st==='mid'){F(7,1,16,4,h);F(5,3,6,13,h);F(17,3,18,13,h);F(8,5,12,5,h);s(8,6,h);s(15,5,h);F(4,14,6,14,h);F(17,14,19,14,h);s(4,15,d);s(19,15,d);s(5,13,d);s(18,13,d);for(let y=6;y<=12;y+=3){s(6,y,d);s(17,y,d)}s(10,2,shade(h,.2));s(11,2,shade(h,.2))}
  else if(st==='wolf'){F(7,0,16,4,h);[[8,-1],[10,-1],[12,-2],[14,-1],[16,-1]].forEach(([x,y])=>s(x,y,h));F(5,3,6,13,h);F(17,3,18,13,h);s(5,14,h);s(18,14,h);s(6,15,d);s(17,15,d);F(8,5,9,5,h);s(12,5,h);F(14,5,15,5,h);for(let y=5;y<=13;y+=3){s(6,y,d);s(17,y,d)}}
  else{F(7,1,16,4,h);F(6,3,6,6,h);F(17,3,17,6,h);s(8,5,h);s(15,5,h)}}
 function personL(M0,o,pose){const W0=o||{},M={...M0,style:(HAIRS[W0.hair]||{}).st||M0.style,hair:(DYES[W0.dye]||{}).col||M0.hair,skin:W0.skin||M0.skin};const P=new PL(32,52),X=4,Y=5,s=(x,y,c)=>P.set(X+x,Y+y,c),F=(a,b,c,d,col)=>P.fill(X+a,Y+b,X+c,Y+d,col);
