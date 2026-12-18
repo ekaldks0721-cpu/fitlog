@@ -350,6 +350,28 @@ nav a .pxi svg{width:18px;height:18px}
 .wchips .sw{display:inline-block;width:10px;height:10px;border:2px solid var(--px-line);margin-right:4px;vertical-align:-1px}
 @media(max-width:760px){.pstat{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:560px){nav a{padding:8px 10px 7px;font-size:14px}nav a .pxi{display:none}.ward{grid-template-columns:minmax(0,1fr)}.ward>svg{margin:0 auto}}
+.ex{padding:10px 0 12px}
+.exh{align-items:center;flex-wrap:nowrap;gap:8px}
+.exh h3{font-size:17px;margin:0;gap:6px;min-width:0;flex:1}
+.exh .exn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.exh .occ{flex:none}
+.exh .prog{flex:none;font-size:14px;color:var(--px-grn);font-weight:700;font-variant-numeric:tabular-nums}.exh .prog.all{color:var(--mut);font-weight:400}
+.exm{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;margin-top:3px;font-size:13px;color:var(--mut);line-height:1.5}
+.gl{border:0;background:none;padding:0;font:inherit;font-size:13px;color:var(--px-ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:24px}
+.sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:8px}
+.set{padding:4px 2px 4px 5px;gap:5px;min-height:40px;border:2px solid var(--setl);box-shadow:2px 2px 0 var(--px-line);border-radius:0}
+.set .ck{width:28px;height:28px;border-color:var(--setl)}
+.set i{min-width:.9em;text-align:right;font-size:12px}
+.set .sv{flex:1;min-width:0;text-align:left;font-size:15px;padding:3px 2px;border-bottom:1px dotted var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.set .sv b{color:inherit}
+.set .x{width:26px;height:26px;border:0!important;box-shadow:none;background:transparent;font-size:16px;flex:none;color:var(--mut)}
+.set.plan{background:transparent;border-style:dashed;box-shadow:none}.set.plan b{color:var(--px-ink)}.set.plan .sv{color:var(--px-ink)}
+.set.done{background:rgba(88,176,88,.18)}
+.acts{display:flex;gap:6px;align-items:stretch;min-height:40px}.acts .addset{flex:1}
+.acts .addset{height:auto;min-height:36px;font-size:13px;padding:0 10px;color:var(--px-ink);border-color:var(--setl)!important}
+:root{--setl:var(--px-line)}
+:root[data-theme=dark]{--setl:#6A7498}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--setl:#6A7498}}
 </style>
 </head>
 <body>
@@ -424,7 +446,7 @@ nav a .pxi svg{width:18px;height:18px}
     <p class="hint" id="exPrev"></p>
     <div class="mrow"><span class="tag">휴식 타이머</span><div class="seg" id="restSeg" role="group" aria-label="휴식 타이머 기본 시간"></div><button type="button" class="guide-b" id="restGo" style="margin:0">지금 시작</button></div>
     <div class="row r2 subr"><button class="btn hot" type="submit">세트 추가</button><button class="btn" type="button" id="planAdd">계획에 담기</button></div>
-    <p class="hint" style="margin:6px 0 0">계획에 담으면 오른쪽 목록에 빈 칸으로 들어가요. 세트를 마칠 때마다 체크하세요. 운동 순서는 ☰ 손잡이로, 세트 순서는 세트를 끌어서 바꿔요(휴대폰은 꾹 누른 채 끌기). 세트 값을 누르면 무게·횟수를 고칠 수 있어요. 다른 운동 뒤에 같은 운동을 다시 추가하거나 '+ 따로 한 번 더'를 누르면 따로 묶여요.</p>
+    <p class="hint" style="margin:6px 0 0">계획에 담으면 오른쪽 목록에 빈 칸으로 들어가요. 세트를 마칠 때마다 체크하세요. 운동 순서는 ☰ 손잡이로, 세트 순서는 세트를 끌어서 바꿔요(휴대폰은 꾹 누른 채 끌기). 세트 값을 누르면 무게·횟수를 고칠 수 있어요. 다른 운동 뒤에 같은 운동을 다시 추가하거나 '+ 따로'를 누르면 따로 묶여요.</p>
     <button class="btn g full" type="button" id="myOpen" style="margin-top:10px">+ 목록에 없는 운동 추가 (요가·수영·발레 등)</button>
    </form>
    <div>
@@ -761,9 +783,12 @@ function renderWork(d){
  $('workList').innerHTML=(rd?'<div class="rtup" role="status"><b>"'+esc(rd.r.name)+'" 루틴과 달라졌어요</b><ul>'+rd.m.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><div class="rtupb"><button type="button" class="btn hot" data-rtup>루틴에 반영하기</button><button type="button" class="btn" data-rtskip>이번만 바꾸기</button></div></div>':'')+[...g.entries()].map(([bkey,ss])=>{const n=ss[0].ex,oc=occN[n]=(occN[n]||0)+1;
   const dn=ss.filter(s=>s.done!==false),v=dn.reduce((a,s)=>a+(+s.kg||0)*(+s.reps||0),0),top=Math.max(0,...dn.map(s=>+s.kg||0)),km=dn.reduce((a,s)=>a+(+s.km||0),0),mn=dn.reduce((a,s)=>a+(+s.min||0),0),pl=ss.length-dn.length;
   const e=findEx(n,ss[0].eid);
-  return '<div class="ex" data-exn="'+esc(n)+'" data-bk="'+esc(bkey)+'"><div class="exh"><h3>'+(g.size>1?'<button type="button" class="grip" data-grip aria-label="'+esc(n)+(occT[n]>1?' '+oc+'번째':'')+' 순서 바꾸기 (끌거나 위아래 화살표)" title="끌어서 순서 바꾸기"></button>':'')+esc(n)+(occT[n]>1?'<span class="occ">'+oc+'번째</span>':'')+'</h3><small>'+(pl?'<span class="prog">'+dn.length+'/'+ss.length+' 완료</span> · ':'')+(!dn.length?'계획만 있어요':km?'총 '+f1(km)+'km'+(mn?' · '+fmt(mn)+'분':''):ss.every(s=>skind(s)==='t')?'총 '+fmt(mn)+'분':dn.length+'세트 · 최고 '+f1(top)+'kg · 볼륨 '+fmt(v)+'kg')+'</small></div>'+(e&&e.c==='my'?'<div class="tag my">'+esc(e.n)+'</div>'+(e.note?'<p class="hint" style="margin:4px 0 0">'+esc(e.note)+'</p>':''):e?'<div class="tag">'+esc(musTxt(e))+' · '+esc(EQ[e.e]||e.e)+'</div><button type="button" class="guide-b" data-guide="'+esc(e.i)+'">'+(hasImg(e)?'동작 사진·설명':'동작 설명')+'</button>':'')+'<div class="sets">'+
+  const st=!dn.length?'':km?f1(km)+'km'+(mn?' · '+fmt(mn)+'분':''):ss.every(s=>skind(s)==='t')?fmt(mn)+'분':(top?'최고 '+f1(top)+'kg · ':'')+'볼륨 '+fmt(v)+'kg';
+  const meta=[e&&e.c==='my'?esc(e.n):e?esc(musTxt(e))+' · '+esc(EQ[e.e]||e.e):'',st].filter(Boolean).join(' · ');
+  return '<div class="ex" data-exn="'+esc(n)+'" data-bk="'+esc(bkey)+'"><div class="exh"><h3>'+(g.size>1?'<button type="button" class="grip" data-grip aria-label="'+esc(n)+(occT[n]>1?' '+oc+'번째':'')+' 순서 바꾸기 (끌거나 위아래 화살표)" title="끌어서 순서 바꾸기"></button>':'')+'<span class="exn">'+esc(n)+'</span>'+(occT[n]>1?'<span class="occ">'+oc+'번째</span>':'')+'</h3><span class="prog'+(pl?'':' all')+'">'+dn.length+'/'+ss.length+'</span></div>'
+   +'<div class="exm">'+(meta?'<span>'+meta+'</span>':'')+(e&&e.c!=='my'?'<button type="button" class="gl" data-guide="'+esc(e.i)+'">'+(hasImg(e)?'사진·설명':'설명')+'</button>':'')+'</div>'+(e&&e.c==='my'&&e.note?'<p class="hint" style="margin:4px 0 0">'+esc(e.note)+'</p>':'')+'<div class="sets">'+
   ss.map((s,i)=>'<span class="set '+(s.done===false?'plan':'done')+'"'+(ss.length>1?' data-sid="'+esc(s.id)+'" title="끌어서 세트 순서 바꾸기"':'')+'><button type="button" class="ck" data-ck="'+esc(s.id)+'" aria-pressed="'+(s.done!==false)+'" aria-label="'+(i+1)+'세트 '+(s.done===false?'완료 체크':'체크 해제')+'">'+(s.done===false?'':'✓')+'</button><i>'+(i+1)+'</i> <button type="button" class="sv" data-edit="'+esc(s.id)+'" aria-label="'+(i+1)+'세트 수정: '+esc(setTxt(s))+'"><b>'+esc(skind(s)!=='w'?setTxt(s):(+s.kg?f1(s.kg)+'kg':'맨몸'))+'</b>'+(skind(s)!=='w'?'':' × '+esc(s.reps))+'</button><button class="x" data-del="'+esc(s.id)+'" aria-label="세트 삭제">×</button></span>').join('')+
-  '<button class="addset" data-dup="'+esc(ss[ss.length-1].id)+'">'+(km||skind(ss[ss.length-1])==='t'?'+ 같은 기록':'+ 같은 세트')+'</button><button class="addset" data-again="'+esc(bkey)+'" aria-label="'+esc(n)+' 따로 한 번 더 추가">+ 따로 한 번 더</button></div></div>'}).join('');
+  '<div class="acts"><button class="addset" data-dup="'+esc(ss[ss.length-1].id)+'">'+(km||skind(ss[ss.length-1])==='t'?'+ 같은 기록':'+ 세트')+'</button><button class="addset" data-again="'+esc(bkey)+'" aria-label="'+esc(n)+' 따로 한 번 더 추가" title="이 운동을 따로 한 번 더">+ 따로</button></div></div></div>'}).join('');
 }
 function renderRes(){
  const box=$('exRes');if(!EX.length)return;
