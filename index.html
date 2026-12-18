@@ -362,7 +362,7 @@ nav a .pxi svg{width:18px;height:18px}
 .set{padding:4px 2px 4px 5px;gap:5px;min-height:40px;border:2px solid var(--setl);box-shadow:2px 2px 0 var(--px-line);border-radius:0}
 .set .ck{width:28px;height:28px;border-color:var(--setl)}
 .set i{min-width:.9em;text-align:right;font-size:12px}
-.set .sv{flex:1;min-width:0;text-align:left;font-size:15px;padding:3px 2px;border-bottom:1px dotted var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.set .sv{flex:1;min-width:0;text-align:left;font-size:15px;padding:3px 2px;border-bottom:1px dotted var(--mut);line-height:1.25;overflow-wrap:anywhere}
 .set .sv b{color:inherit}
 .set .x{width:26px;height:26px;border:0!important;box-shadow:none;background:transparent;font-size:16px;flex:none;color:var(--mut)}
 .set.plan{background:transparent;border-style:dashed;box-shadow:none}.set.plan b{color:var(--px-ink)}.set.plan .sv{color:var(--px-ink)}
@@ -374,6 +374,7 @@ nav a .pxi svg{width:18px;height:18px}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--setl:#6A7498}}
 .clr{position:relative}.clr input{padding-right:48px}.clr input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}
 .clrb{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:2px solid var(--setl);background:var(--px-soft);color:var(--px-ink);font:inherit;font-size:20px;line-height:1;padding:0;cursor:pointer}.clrb[hidden]{display:none}.clrb:active{transform:translateY(-50%) translate(1px,1px)}
+.rth{font-size:14px;margin:4px 0 0;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -455,7 +456,7 @@ nav a .pxi svg{width:18px;height:18px}
     <a class="wkmini" id="wkMini" href="#history"></a>
     <div class="panel rtp">
      <h2>루틴</h2>
-     <div id="rtList"></div>
+     <div id="rtPre"></div><div id="rtList"></div>
      <form id="fRt" class="rtf"><input id="rtName" placeholder="루틴 이름 (예: 가슴·삼두 데이)" autocomplete="off" maxlength="30" aria-label="루틴 이름"><button class="btn g" type="submit">이 날 운동을 루틴으로 저장</button></form>
     </div>
     <h2 id="wTitle">오늘의 운동</h2>
@@ -737,7 +738,7 @@ const isDist=name=>{const e=findEx(name);return e?e.c==='cardio'&&DIST_RE.test(e
 const bk=s=>s.blk?'b:'+s.blk:'e:'+s.ex;
 const nb=(d,ex)=>{let lk=null;for(const x of d.sets)lk=x;if(!lk)return{};if(lk.ex===ex)return lk.blk?{blk:lk.blk}:{};return d.sets.some(x=>x.ex===ex)?{blk:uid()}:{}};
 const skind=s=>s.km!=null?'d':s.reps==null&&s.min!=null?'t':'w';
-const setTxt=s=>skind(s)==='t'?fmt(s.min)+'분':s.km!=null?f1(s.km)+'km'+(+s.min?' · '+s.min+'분':''):(+s.kg?f1(s.kg)+'kg':'맨몸')+'×'+s.reps;
+const setTxt=s=>skind(s)==='t'?fmt(s.min)+'분':s.km!=null?f1(s.km)+'km'+(+s.min?'·'+s.min+'분':''):(+s.kg?f1(s.kg)+'kg':'맨몸')+'×'+s.reps;
 function autoMode(name){const e=findEx(name);if(e&&e.c==='my')return e.mode;
  const p=prevOf(name,'9999');if(p){const k=skind(p.ss[p.ss.length-1]);return k==='w'&&!p.ss.some(x=>+x.kg)?'r':k}
  if(isDist(name))return 'd';if(e&&e.c==='stretching')return 't';return 'w'}
@@ -1171,8 +1172,21 @@ $('mFoods').onclick=e=>{const a=e.target.closest('[data-fadd]'),b=e.target.close
  if(b){const f=AUTO[+b.dataset.aadd];if(f)addFood(f)}};
 
 /* ---------- routines ---------- */
+const PW=(kg,reps,n)=>Array.from({length:n},()=>({kg,reps}));
+const PRESETS=[{id:'pre_push',name:'밀기 (가슴·어깨·삼두)',items:[
+ {ex:'러닝머신 걷기',eid:'Walking_Treadmill',list:[{km:0.5,min:5}]},
+ {ex:'바벨 벤치프레스',eid:'Barbell_Bench_Press_-_Medium_Grip',list:PW(20,8,3)},
+ {ex:'인클라인 바벨 벤치프레스',eid:'Barbell_Incline_Bench_Press_-_Medium_Grip',list:PW(20,8,3)},
+ {ex:'사이드 레터럴 레이즈',eid:'Side_Lateral_Raise',list:PW(2,8,3)},
+ {ex:'트라이셉스 푸시다운',eid:'Triceps_Pushdown',list:PW(15,8,3)},
+ {ex:'트라이셉스 덤벨 킥백',eid:'Tricep_Dumbbell_Kickback',list:PW(3,8,3)},
+ {ex:'행잉 레그레이즈',eid:'Hanging_Leg_Raise',list:PW(0,10,3)},
+ {ex:'러닝머신 걷기',eid:'Walking_Treadmill',list:[{km:6,min:30}]}]}];
+PRESETS.forEach(r=>r.items=r.items.map(it=>{const l=it.list,x=l[l.length-1],o={...it,sets:l.length};if(x.km!=null){o.km=x.km;o.min=x.min}else if(x.reps==null)o.tm=x.min;else{o.kg=x.kg;o.reps=x.reps}return o}));
+const rtSum=r=>r.items.map(i=>esc(i.ex)+' '+i.sets+'세트').join(' · ');
 function renderRoutines(d){
- const rs=settings.routines||[];
+ const rs=settings.routines||[],pr=PRESETS.filter(p=>!rs.some(r=>r.id===p.id));
+ $('rtPre').innerHTML=pr.length?'<h3 class="rth">기본 루틴</h3>'+pr.map(r=>'<div class="rti"><div><b>'+esc(r.name)+'</b><small>'+rtSum(r)+'</small></div><div class="rtb"><button type="button" class="btn hot" data-rtpre="'+esc(r.id)+'">불러오기</button></div></div>').join('')+(rs.length?'<h3 class="rth">내 루틴</h3>':''):'';
  $('rtList').innerHTML=rs.length?rs.map(r=>'<div class="rti"><div><b>'+esc(r.name)+'</b><small>'+r.items.map(i=>esc(i.ex)+' '+i.sets+'세트').join(' · ')+'</small></div><div class="rtb"><button type="button" class="btn hot" data-rtgo="'+esc(r.id)+'">불러오기</button><button type="button" class="x" data-rtdel="'+esc(r.id)+'" aria-label="'+esc(r.name)+' 루틴 삭제">×</button></div></div>').join('')
   +'<p class="hint">불러오면 운동마다 가장 최근 기록의 세트별 무게·횟수·거리로 채워요. 오늘 바꾼 내용은 루틴에 반영할지 물어봐요.</p>'
   :'<p class="hint" style="margin-top:0">자주 하는 운동 묶음을 루틴으로 저장하면 버튼 한 번으로 세트가 채워져요. 운동을 기록한 뒤 아래에서 이름을 붙여 저장하세요.</p>';
@@ -1183,9 +1197,14 @@ $('fRt').onsubmit=e=>{e.preventDefault();const d=day(cur);if(!d.sets.length)retu
  const id=uid(),items=dayItems(d).map(mkItem);
  edit(cur,x=>{x.rt={id,name,base:dayItems(x),pre:[]}});
  setSettings(st=>{st.routines=[...(st.routines||[]).filter(r=>r.name!==name),{id,name,items}]},'"'+name+'" 루틴 저장');$('rtName').value=''};
+$('rtPre').onclick=e=>{const b=e.target.closest('[data-rtpre]');if(!b)return;const p=PRESETS.find(x=>x.id===b.dataset.rtpre);if(!p)return;
+ if(!(settings.routines||[]).some(r=>r.id===p.id))setSettings(st=>{st.routines=[...(st.routines||[]),JSON.parse(JSON.stringify(p))]});
+ loadRt((settings.routines||[]).find(r=>r.id===p.id)||p)};
 $('rtList').onclick=e=>{const go=e.target.closest('[data-rtgo]'),del=e.target.closest('[data-rtdel]');
  const id=go?go.dataset.rtgo:del?del.dataset.rtdel:null,r=(settings.routines||[]).find(x=>x.id===id);if(!r)return;
- if(del)return setSettings(st=>{st.routines=st.routines.filter(x=>x.id!==r.id)},'"'+r.name+'" 루틴 삭제');
+ if(del)return setSettings(st=>{st.routines=st.routines.filter(x=>x.id!==r.id)},'"'+r.name+'" 루틴 삭제'+(PRESETS.some(p=>p.id===r.id)?' (기본 루틴 목록에서 다시 불러올 수 있어요)':''));
+ loadRt(r)};
+function loadRt(r){
  let n=0,src=new Set();edit(cur,d=>{const pre=d.sets.map(x=>x.id);
   const oc={};for(const it of r.items){const tl=itemList(it),k=lkind(tl[0]),o=oc[it.ex]=(oc[it.ex]||0)+1,p=prevOf(it.ex,cur+'~');let ps=[];
    if(p){const bl=[];const gm=new Map();p.ss.forEach(x=>{const q=bk(x);if(!gm.has(q)){gm.set(q,[]);bl.push(gm.get(q))}gm.get(q).push(x)});if(o<=bl.length)ps=bl[o-1].filter(x=>skind(x)===k)}
