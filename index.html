@@ -1193,6 +1193,7 @@ const PRESETS=[{id:'pre_push',name:'밀기 (가슴·어깨·삼두)',items:[
  {ex:'러닝머신 걷기',eid:'Walking_Treadmill',list:[{km:3,min:30,spd:6}]}]}];
 PRESETS.forEach(r=>r.items=r.items.map(it=>{const l=it.list,x=l[l.length-1],o={...it,sets:l.length};if(x.km!=null){o.km=x.km;o.min=x.min}else if(x.reps==null)o.tm=x.min;else{o.kg=x.kg;o.reps=x.reps}return o}));
 const rtSum=r=>r.items.map(i=>esc(i.ex)+' '+i.sets+'세트').join(' · ');
+function preIt(it){const l=it.list,x=l[l.length-1],o={...it,sets:l.length};if(x.km!=null){o.km=x.km;o.min=x.min}else{o.kg=x.kg;o.reps=x.reps}return o}
 PRESETS.push({id:'pre_pull',name:'당기기 (등·후면 어깨·이두)',items:[
  {ex:'러닝머신 걷기',eid:'Walking_Treadmill',list:[{km:0.5,min:5,spd:6}]},
  {ex:'바벨 벤트오버 로우',eid:'Bent_Over_Barbell_Row',list:PW(20,6,3),rest:150},
@@ -1200,7 +1201,16 @@ PRESETS.push({id:'pre_pull',name:'당기기 (등·후면 어깨·이두)',items:
  {ex:'시티드 케이블 로우',eid:'Seated_Cable_Rows',list:PW(25,10,2),rest:90},
  {ex:'페이스풀',eid:'Face_Pull',list:PW(10,12,3),rest:60},
  {ex:'덤벨 컬',eid:'Dumbbell_Bicep_Curl',list:PW(5,10,3),rest:60},
- {ex:'러닝머신 걷기',eid:'Walking_Treadmill',list:[{km:3,min:30,spd:6}]}].map(it=>{const l=it.list,x=l[l.length-1],o={...it,sets:l.length};if(x.km!=null){o.km=x.km;o.min=x.min}else{o.kg=x.kg;o.reps=x.reps}return o})});
+ {ex:'러닝머신 걷기',eid:'Walking_Treadmill',list:[{km:3,min:30,spd:6}]}].map(preIt)});
+PRESETS.push({id:'pre_legs',name:'하체·복근',items:[
+ {ex:'러닝머신 걷기',eid:'Walking_Treadmill',list:[{km:0.5,min:5,spd:6}]},
+ {ex:'바벨 백스쿼트',eid:'Barbell_Squat',list:PW(20,5,3),rest:150},
+ {ex:'루마니안 데드리프트',eid:'Romanian_Deadlift',list:PW(20,8,3),rest:150},
+ {ex:'레그프레스',eid:'Leg_Press',list:PW(40,10,2),rest:120},
+ {ex:'라잉 레그컬',eid:'Lying_Leg_Curls',list:PW(15,10,3),rest:60},
+ {ex:'스탠딩 카프레이즈',eid:'Standing_Calf_Raises',list:PW(20,12,3),rest:60},
+ {ex:'행잉 레그레이즈',eid:'Hanging_Leg_Raise',list:PW(0,10,3),rest:60},
+ {ex:'러닝머신 걷기',eid:'Walking_Treadmill',list:[{km:3,min:30,spd:6}]}].map(preIt)});
 const PREFIX=[[0.5,5,{km:0.5,min:5,spd:6}],[6,30,{km:3,min:30,spd:6}]];
 const preStale=r=>r&&r.id==='pre_push'&&r.items.some(it=>(it.list||[]).some(v=>PREFIX.some(([k,m])=>v.km===k&&v.min===m&&!v.spd)));
 function renderRoutines(d){
