@@ -46,6 +46,8 @@ GitHub Pages로 무료로 띄울 수 있어요.
 | `exercises.json`, `guide.json`, `s/` | 운동 목록, 동작 설명, 동작 사진 |
 | `foods.json` | 일반 음식·프랜차이즈 메뉴 |
 | `p/` | 가공식품 (글자별로 나눠 필요한 것만 불러와요) |
+| `pets/` | 동물 친구 그림 (align 앱의 8비트 동물 60종) |
+| `fonts/` | 픽셀 글꼴 Galmuri11 (SIL OFL 1.1, 라이선스 파일 포함) |
 | `sw.js`, `manifest.webmanifest`, `icon-*.png` | 홈 화면 설치·오프라인용 |
 
 데이터 파일(`foods.json`, `p/` 등)을 바꾸면 `sw.js`의 `DATA` 이름 끝 숫자를 올려 주세요. 그래야 이미 설치한 기기도 새 데이터를 받아요.
