@@ -183,6 +183,7 @@ th{font-size:13px;color:var(--mut);font-weight:500}
 .chk input{width:20px;height:20px;accent-color:var(--hot)}
 .x.star{color:var(--hot)}
 .rtp{margin-bottom:24px}
+.rtup{border:2px solid var(--px-line);background:var(--px-soft);box-shadow:3px 3px 0 var(--px-line);padding:12px 14px;margin:0 0 14px}.rtup b{display:block}.rtup ul{margin:6px 0 10px;padding-left:20px;font-size:14px;color:var(--mut)}.rtupb{display:flex;flex-wrap:wrap;gap:8px}.rtupb .btn{height:40px;padding:0 14px}
 .rti{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .rti b{display:block}.rti small{display:block;color:var(--mut);font-size:13px;line-height:1.4}
 .rtb{display:flex;gap:4px;align-items:center;flex:none}
@@ -742,7 +743,8 @@ function renderWork(d){
  renderRes();showPrev();
  if(!d.sets.length){$('workList').innerHTML='<div class="empty"><b>아직 기록한 세트가 없어요</b>왼쪽에서 운동, 무게, 횟수를 입력해 세트를 추가하세요. 운동 전에 \'계획에 담기\'나 루틴으로 미리 넣어 두고 세트마다 체크해도 돼요.</div>';return}
  const g=new Map();d.sets.forEach(s=>{if(!g.has(s.ex))g.set(s.ex,[]);g.get(s.ex).push(s)});
- $('workList').innerHTML=[...g.entries()].map(([n,ss])=>{
+ const rd=rtDiff(d);
+ $('workList').innerHTML=(rd?'<div class="rtup" role="status"><b>"'+esc(rd.r.name)+'" 루틴과 달라졌어요</b><ul>'+rd.m.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><div class="rtupb"><button type="button" class="btn hot" data-rtup>루틴에 반영하기</button><button type="button" class="btn" data-rtskip>이번만 바꾸기</button></div></div>':'')+[...g.entries()].map(([n,ss])=>{
   const dn=ss.filter(s=>s.done!==false),v=dn.reduce((a,s)=>a+(+s.kg||0)*(+s.reps||0),0),top=Math.max(0,...dn.map(s=>+s.kg||0)),km=dn.reduce((a,s)=>a+(+s.km||0),0),mn=dn.reduce((a,s)=>a+(+s.min||0),0),pl=ss.length-dn.length;
   const e=findEx(n,ss[0].eid);
   return '<div class="ex" data-exn="'+esc(n)+'"><div class="exh"><h3>'+(g.size>1?'<button type="button" class="grip" data-grip aria-label="'+esc(n)+' 순서 바꾸기 (끌거나 위아래 화살표)" title="끌어서 순서 바꾸기"></button>':'')+esc(n)+'</h3><small>'+(pl?'<span class="prog">'+dn.length+'/'+ss.length+' 완료</span> · ':'')+(!dn.length?'계획만 있어요':km?'총 '+f1(km)+'km'+(mn?' · '+fmt(mn)+'분':''):ss.every(s=>skind(s)==='t')?'총 '+fmt(mn)+'분':dn.length+'세트 · 최고 '+f1(top)+'kg · 볼륨 '+fmt(v)+'kg')+'</small></div>'+(e&&e.c==='my'?'<div class="tag my">'+esc(e.n)+'</div>'+(e.note?'<p class="hint" style="margin:4px 0 0">'+esc(e.note)+'</p>':''):e?'<div class="tag">'+esc(musTxt(e))+' · '+esc(EQ[e.e]||e.e)+'</div><button type="button" class="guide-b" data-guide="'+esc(e.i)+'">'+(hasImg(e)?'동작 사진·설명':'동작 설명')+'</button>':'')+'<div class="sets">'+
@@ -941,7 +943,9 @@ $('gDlg').onclick=e=>{if(e.target===$('gDlg'))$('gDlg').close()};
 $('workList').onclick=e=>{
  const ck=e.target.closest('[data-ck]');if(ck){const d0=day(cur),s0=d0.sets.find(x=>x.id===ck.dataset.ck);if(!s0)return;const on=s0.done===false,same=d0.sets.filter(x=>x.ex===s0.ex),i=same.indexOf(s0)+1;
   edit(cur,d=>{const x=d.sets.find(y=>y.id===s0.id);if(on){delete x.done;x.t=Date.now()}else x.done=false},on?s0.ex+' '+i+'세트 완료! ('+(same.filter(x=>x.done!==false).length+1)+'/'+same.length+')':s0.ex+' '+i+'세트 체크 해제');return}
- const sv=e.target.closest('[data-edit]');if(sv){if(Date.now()-sJust>400)openSet(sv.dataset.edit);return}
+ if(e.target.closest('[data-rtup]')){const rd=rtDiff(day(cur));if(!rd)return;const items=rd.cu.map(mkItem);edit(cur,d=>{d.rt.base=rd.cu;delete d.rt.skip});setSettings(st=>{st.routines=(st.routines||[]).map(x=>x.id===rd.r.id?{...x,items}:x)},'"'+rd.r.name+'" 루틴을 오늘 운동으로 업데이트했어요');return}
+ if(e.target.closest('[data-rtskip]')){const rd=rtDiff(day(cur));if(!rd)return;edit(cur,d=>{d.rt.skip=rd.sig});toast('루틴은 그대로 두고 오늘만 바꿨어요. 더 바꾸면 다시 물어볼게요');return}
+ const sve=e.target.closest('[data-edit]');if(sve){if(Date.now()-sJust>400)openSet(sve.dataset.edit);return}
  const gb=e.target.closest('[data-guide]');if(gb&&byId[gb.dataset.guide])return openGuide(byId[gb.dataset.guide]);
  const del=e.target.closest('[data-del]'),dup=e.target.closest('[data-dup]');
  if(del)edit(cur,d=>{d.sets=d.sets.filter(s=>s.id!==del.dataset.del)},'세트 삭제');
@@ -1105,22 +1109,42 @@ $('mFoods').onclick=e=>{const a=e.target.closest('[data-fadd]'),b=e.target.close
 function renderRoutines(d){
  const rs=settings.routines||[];
  $('rtList').innerHTML=rs.length?rs.map(r=>'<div class="rti"><div><b>'+esc(r.name)+'</b><small>'+r.items.map(i=>esc(i.ex)+' '+i.sets+'세트').join(' · ')+'</small></div><div class="rtb"><button type="button" class="btn hot" data-rtgo="'+esc(r.id)+'">불러오기</button><button type="button" class="x" data-rtdel="'+esc(r.id)+'" aria-label="'+esc(r.name)+' 루틴 삭제">×</button></div></div>').join('')
-  +'<p class="hint">불러오면 각 운동의 무게·횟수를 가장 최근 기록으로 채워요.</p>'
+  +'<p class="hint">불러오면 운동마다 가장 최근 기록의 세트별 무게·횟수·거리로 채워요. 오늘 바꾼 내용은 루틴에 반영할지 물어봐요.</p>'
   :'<p class="hint" style="margin-top:0">자주 하는 운동 묶음을 루틴으로 저장하면 버튼 한 번으로 세트가 채워져요. 운동을 기록한 뒤 아래에서 이름을 붙여 저장하세요.</p>';
  $('fRt').hidden=!d.sets.length;
 }
 $('fRt').onsubmit=e=>{e.preventDefault();const d=day(cur);if(!d.sets.length)return;
  const name=$('rtName').value.trim()||'루틴 '+((settings.routines||[]).length+1);
- const g=new Map();for(const s of d.sets){const it=g.get(s.ex)||{ex:s.ex,eid:s.eid||null,sets:0};it.sets++;if(skind(s)==='t'){it.tm=s.min}else if(s.km!=null){it.km=s.km;it.min=s.min||0}else{it.kg=+s.kg||0;it.reps=s.reps}g.set(s.ex,it)}
- setSettings(st=>{st.routines=[...(st.routines||[]).filter(r=>r.name!==name),{id:uid(),name,items:[...g.values()]}]},'"'+name+'" 루틴 저장');$('rtName').value=''};
+ const id=uid(),items=dayItems(d).map(mkItem);
+ edit(cur,x=>{x.rt={id,name,base:dayItems(x),pre:[]}});
+ setSettings(st=>{st.routines=[...(st.routines||[]).filter(r=>r.name!==name),{id,name,items}]},'"'+name+'" 루틴 저장');$('rtName').value=''};
 $('rtList').onclick=e=>{const go=e.target.closest('[data-rtgo]'),del=e.target.closest('[data-rtdel]');
  const id=go?go.dataset.rtgo:del?del.dataset.rtdel:null,r=(settings.routines||[]).find(x=>x.id===id);if(!r)return;
  if(del)return setSettings(st=>{st.routines=st.routines.filter(x=>x.id!==r.id)},'"'+r.name+'" 루틴 삭제');
- let n=0;edit(cur,d=>{for(const it of r.items){const p=prevOf(it.ex,cur+'~'),ls=p?p.ss[p.ss.length-1]:null;
-  for(let i=0;i<it.sets;i++){d.sets.push(it.tm!=null?{id:uid(),ex:it.ex,eid:it.eid,min:ls&&skind(ls)==='t'?ls.min:it.tm,t:Date.now(),done:false}:it.km!=null?{id:uid(),ex:it.ex,eid:it.eid,km:ls&&ls.km!=null?ls.km:it.km,min:ls&&ls.km!=null?ls.min||0:it.min||0,t:Date.now(),done:false}:{id:uid(),ex:it.ex,eid:it.eid,kg:ls?+ls.kg||0:it.kg,reps:ls?ls.reps:it.reps,t:Date.now(),done:false});n++}}},'"'+r.name+'" 루틴 불러옴');
- toast('"'+r.name+'" 루틴 '+n+'세트를 계획에 담았어요. 세트를 마칠 때마다 체크하세요');};
-
-/* ---------- weekly goals ---------- */
+ let n=0,src=new Set();edit(cur,d=>{const pre=d.sets.map(x=>x.id);
+  for(const it of r.items){const tl=itemList(it),k=lkind(tl[0]),p=prevOf(it.ex,cur+'~'),ps=p?p.ss.filter(x=>skind(x)===k):[];if(ps.length)src.add(p.k);
+   tl.forEach((tv,i)=>{const v=ps.length?sv(ps[Math.min(i,ps.length-1)]):tv;d.sets.push({id:uid(),ex:it.ex,eid:it.eid||null,...(k==='w'?{kg:v.kg,reps:v.reps}:k==='t'?{min:v.min}:{km:v.km,min:v.min}),t:Date.now(),done:false});n++})}
+  d.rt={id:r.id,name:r.name,pre};d.rt.base=dayItems(d)},'"'+r.name+'" 루틴 불러옴');
+ const ks=[...src].sort();toast('"'+r.name+'" '+n+'세트를 계획에 담았어요'+(ks.length?' · '+ks.map(k=>{const t=parse(k);return(t.getMonth()+1)+'/'+t.getDate()}).join(', ')+' 기록 기준':''));};
+/* routine sync helpers */
+const sv=s=>skind(s)==='t'?{min:+s.min||0}:s.km!=null?{km:+s.km||0,min:+s.min||0}:{kg:+s.kg||0,reps:+s.reps||0};
+const lkind=v=>v.km!=null?'d':v.reps==null?'t':'w';
+const itemList=it=>Array.isArray(it.list)&&it.list.length?it.list:Array.from({length:it.sets||1},()=>it.tm!=null?{min:+it.tm||0}:it.km!=null?{km:+it.km||0,min:+it.min||0}:{kg:+it.kg||0,reps:+it.reps||0});
+const dayItems=(d,excl)=>{const ex=new Set(excl||(d.rt&&d.rt.pre)||[]),g=new Map();for(const x of d.sets){if(ex.has(x.id))continue;const it=g.get(x.ex)||{ex:x.ex,eid:x.eid||null,list:[]};it.list.push(sv(x));g.set(x.ex,it)}return[...g.values()]};
+const mkItem=it=>{const l=it.list,x=l[l.length-1],o={ex:it.ex,eid:it.eid||null,sets:l.length,list:l};const k=lkind(x);if(k==='t')o.tm=x.min;else if(k==='d'){o.km=x.km;o.min=x.min}else{o.kg=x.kg;o.reps=x.reps}return o};
+function rtDiff(d){
+ if(!d.rt||!d.rt.base)return null;const r=(settings.routines||[]).find(x=>x.id===d.rt.id);if(!r)return null;
+ const cu=dayItems(d),sig=JSON.stringify(cu);if(sig===JSON.stringify(d.rt.base)||sig===d.rt.skip||!cu.length)return null;
+ const bm=new Map(d.rt.base.map(x=>[x.ex,x])),cm=new Map(cu.map(x=>[x.ex,x])),m=[];
+ cu.forEach(c=>{if(!bm.has(c.ex))m.push(c.ex+' 추가')});
+ d.rt.base.forEach(b=>{if(!cm.has(b.ex))m.push(b.ex+' 빠짐')});
+ cu.forEach(c=>{const b=bm.get(c.ex);if(!b)return;const ch=[];
+  if(b.list.length!==c.list.length)ch.push(b.list.length+'→'+c.list.length+'세트');
+  const f=new Set();for(let i=0;i<Math.min(b.list.length,c.list.length);i++)for(const[k,l]of[['kg','무게'],['reps','횟수'],['km','거리'],['min','시간']])if((b.list[i][k]??null)!==(c.list[i][k]??null))f.add(l);
+  if(f.size)ch.push([...f].join('·')+' 변경');if(ch.length)m.push(c.ex+' '+ch.join(', '))});
+ const bo=d.rt.base.map(x=>x.ex).filter(n=>cm.has(n)),co=cu.map(x=>x.ex).filter(n=>bm.has(n));if(bo.join('\n')!==co.join('\n'))m.push('운동 순서 변경');
+ return m.length?{r,cu,sig,m}:null}
+/* ---------- weekly goals/* ---------- weekly goals ---------- */
 const WG=[['days','운동한 날','일',4,'wgDays'],['sets','총 세트','세트',50,'wgSets'],['water','물 목표 채운 날','일',5,'wgWater'],['meals','식단 기록한 날','일',7,'wgMeals']];
 const goals=()=>{const g=settings.weekly||{};return Object.fromEntries(WG.map(w=>[w[0],g[w[0]]??w[3]]))};
 function weekStats(){
