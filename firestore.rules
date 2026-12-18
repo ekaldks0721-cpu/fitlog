@@ -1,0 +1,9 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 로그인한 사람은 자기 기록(users/자기ID/docs/...)만 읽고 쓸 수 있어요.
+    match /users/{uid}/docs/{docId} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
