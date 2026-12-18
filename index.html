@@ -375,6 +375,7 @@ nav a .pxi svg{width:18px;height:18px}
 .clr{position:relative}.clr input{padding-right:48px}.clr input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}
 .clrb{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:2px solid var(--setl);background:var(--px-soft);color:var(--px-ink);font:inherit;font-size:20px;line-height:1;padding:0;cursor:pointer}.clrb[hidden]{display:none}.clrb:active{transform:translateY(-50%) translate(1px,1px)}
 .rth{font-size:14px;margin:4px 0 0;color:var(--mut)}
+.set .sv .spd{display:block;font-size:12px;color:var(--mut);line-height:1.2}
 </style>
 </head>
 <body>
@@ -439,9 +440,10 @@ nav a .pxi svg{width:18px;height:18px}
      <div><label for="exReps">횟수</label><input id="exReps" type="number" inputmode="numeric" min="1" placeholder="10" required></div>
      <div><label for="exSets">세트 수</label><input id="exSets" type="number" inputmode="numeric" min="1" max="20" value="1"></div>
     </div>
-    <div class="row r2" id="cardRow" hidden>
-     <div><label for="exKm">거리 (km)</label><input id="exKm" type="number" inputmode="decimal" step="0.01" min="0" placeholder="3.0"></div>
+    <div class="row" id="cardRow" hidden>
+     <div><label for="exSpd">속도 (km/h)</label><input id="exSpd" type="number" inputmode="decimal" step="0.1" min="0" placeholder="6.0"></div>
      <div><label for="exMin">시간 (분)</label><input id="exMin" type="number" inputmode="numeric" min="0" placeholder="30"></div>
+     <div><label for="exKm">거리 (km)</label><input id="exKm" type="number" inputmode="decimal" step="0.01" min="0" placeholder="3.0"></div>
     </div>
     <div class="row r2" id="timeRow" hidden>
      <div><label for="exTMin">시간 (분)</label><input id="exTMin" type="number" inputmode="numeric" min="1" placeholder="60"></div>
@@ -479,8 +481,9 @@ nav a .pxi svg{width:18px;height:18px}
   <form id="fSet">
    <div class="row" id="seKgR"><div><label for="seKg">무게 (kg)</label><div class="stp"><button type="button" data-st="seKg" data-d="-2.5" aria-label="무게 2.5kg 빼기">−</button><input id="seKg" type="number" inputmode="decimal" min="0" max="1000" step="0.5"><button type="button" data-st="seKg" data-d="2.5" aria-label="무게 2.5kg 더하기">+</button></div></div></div>
    <div class="row" id="seRepsR"><div><label for="seReps">횟수</label><div class="stp"><button type="button" data-st="seReps" data-d="-1" aria-label="횟수 1 빼기">−</button><input id="seReps" type="number" inputmode="numeric" min="1" max="1000" step="1"><button type="button" data-st="seReps" data-d="1" aria-label="횟수 1 더하기">+</button></div></div></div>
-   <div class="row" id="seKmR"><div><label for="seKm">거리 (km)</label><input id="seKm" type="number" inputmode="decimal" min="0.01" max="500" step="0.01"></div></div>
+   <div class="row" id="seSpdR"><div><label for="seSpd">속도 (km/h)</label><input id="seSpd" type="number" inputmode="decimal" min="0" max="100" step="0.1"></div></div>
    <div class="row" id="seMinR"><div><label for="seMin">시간 (분)</label><div class="stp"><button type="button" data-st="seMin" data-d="-5" aria-label="5분 빼기">−</button><input id="seMin" type="number" inputmode="numeric" min="0" max="1440" step="1"><button type="button" data-st="seMin" data-d="5" aria-label="5분 더하기">+</button></div></div></div>
+   <div class="row" id="seKmR"><div><label for="seKm">거리 (km)</label><input id="seKm" type="number" inputmode="decimal" min="0.01" max="500" step="0.01"></div></div>
    <label class="ckl" id="seRestR"><input type="checkbox" id="seRest"> <span id="seRestT">아래 세트에도 똑같이 적용</span></label>
    <button class="btn hot full" type="submit" style="margin-top:14px">저장</button>
   </form>
@@ -738,7 +741,7 @@ const isDist=name=>{const e=findEx(name);return e?e.c==='cardio'&&DIST_RE.test(e
 const bk=s=>s.blk?'b:'+s.blk:'e:'+s.ex;
 const nb=(d,ex)=>{let lk=null;for(const x of d.sets)lk=x;if(!lk)return{};if(lk.ex===ex)return lk.blk?{blk:lk.blk}:{};return d.sets.some(x=>x.ex===ex)?{blk:uid()}:{}};
 const skind=s=>s.km!=null?'d':s.reps==null&&s.min!=null?'t':'w';
-const setTxt=s=>skind(s)==='t'?fmt(s.min)+'분':s.km!=null?f1(s.km)+'km'+(+s.min?'·'+s.min+'분':''):(+s.kg?f1(s.kg)+'kg':'맨몸')+'×'+s.reps;
+const setTxt=s=>skind(s)==='t'?fmt(s.min)+'분':s.km!=null?(Math.round(s.km*100)/100)+'km'+(+s.min?'·'+s.min+'분':''):(+s.kg?f1(s.kg)+'kg':'맨몸')+'×'+s.reps;
 function autoMode(name){const e=findEx(name);if(e&&e.c==='my')return e.mode;
  const p=prevOf(name,'9999');if(p){const k=skind(p.ss[p.ss.length-1]);return k==='w'&&!p.ss.some(x=>+x.kg)?'r':k}
  if(isDist(name))return 'd';if(e&&e.c==='stretching')return 't';return 'w'}
@@ -790,7 +793,7 @@ function renderWork(d){
   const meta=[e&&e.c==='my'?esc(e.n):e?esc(musTxt(e))+' · '+esc(EQ[e.e]||e.e):'',st].filter(Boolean).join(' · ');
   return '<div class="ex" data-exn="'+esc(n)+'" data-bk="'+esc(bkey)+'"><div class="exh"><h3>'+(g.size>1?'<button type="button" class="grip" data-grip aria-label="'+esc(n)+(occT[n]>1?' '+oc+'번째':'')+' 순서 바꾸기 (끌거나 위아래 화살표)" title="끌어서 순서 바꾸기"></button>':'')+'<span class="exn">'+esc(n)+'</span>'+(occT[n]>1?'<span class="occ">'+oc+'번째</span>':'')+'</h3><span class="prog'+(pl?'':' all')+'">'+dn.length+'/'+ss.length+'</span></div>'
    +'<div class="exm">'+(meta?'<span>'+meta+'</span>':'')+(e&&e.c!=='my'?'<button type="button" class="gl" data-guide="'+esc(e.i)+'">'+(hasImg(e)?'사진·설명':'설명')+'</button>':'')+'</div>'+(e&&e.c==='my'&&e.note?'<p class="hint" style="margin:4px 0 0">'+esc(e.note)+'</p>':'')+'<div class="sets">'+
-  ss.map((s,i)=>'<span class="set '+(s.done===false?'plan':'done')+'"'+(ss.length>1?' data-sid="'+esc(s.id)+'" title="끌어서 세트 순서 바꾸기"':'')+'><button type="button" class="ck" data-ck="'+esc(s.id)+'" aria-pressed="'+(s.done!==false)+'" aria-label="'+(i+1)+'세트 '+(s.done===false?'완료 체크':'체크 해제')+'">'+(s.done===false?'':'✓')+'</button><i>'+(i+1)+'</i> <button type="button" class="sv" data-edit="'+esc(s.id)+'" aria-label="'+(i+1)+'세트 수정: '+esc(setTxt(s))+'"><b>'+esc(skind(s)!=='w'?setTxt(s):(+s.kg?f1(s.kg)+'kg':'맨몸'))+'</b>'+(skind(s)!=='w'?'':' × '+esc(s.reps))+'</button><button class="x" data-del="'+esc(s.id)+'" aria-label="세트 삭제">×</button></span>').join('')+
+  ss.map((s,i)=>'<span class="set '+(s.done===false?'plan':'done')+'"'+(ss.length>1?' data-sid="'+esc(s.id)+'" title="끌어서 세트 순서 바꾸기"':'')+'><button type="button" class="ck" data-ck="'+esc(s.id)+'" aria-pressed="'+(s.done!==false)+'" aria-label="'+(i+1)+'세트 '+(s.done===false?'완료 체크':'체크 해제')+'">'+(s.done===false?'':'✓')+'</button><i>'+(i+1)+'</i> <button type="button" class="sv" data-edit="'+esc(s.id)+'" aria-label="'+(i+1)+'세트 수정: '+esc(setTxt(s))+'"><b>'+esc(skind(s)!=='w'?setTxt(s):(+s.kg?f1(s.kg)+'kg':'맨몸'))+'</b>'+(skind(s)!=='w'?'':' × '+esc(s.reps))+(s.km!=null&&+s.spd?'<small class="spd">'+f1(s.spd)+'km/h</small>':'')+'</button><button class="x" data-del="'+esc(s.id)+'" aria-label="세트 삭제">×</button></span>').join('')+
   '<div class="acts"><button class="addset" data-dup="'+esc(ss[ss.length-1].id)+'">'+(km||skind(ss[ss.length-1])==='t'?'+ 같은 기록':'+ 세트')+'</button><button class="addset" data-again="'+esc(bkey)+'" aria-label="'+esc(n)+' 따로 한 번 더 추가" title="이 운동을 따로 한 번 더">+ 따로</button></div></div></div>'}).join('');
 }
 function renderRes(){
@@ -835,7 +838,7 @@ function openGuide(e){
 }
 function pick(name,e){
  sel=e||findEx(name);$('exName').value=sel?sel.k:name;
- const p=prevOf($('exName').value,cur+'~');if(p){const s=p.ss[p.ss.length-1];if(skind(s)==='t'){$('exTMin').value=s.min}else if(s.km!=null){$('exKm').value=s.km;$('exMin').value=s.min||''}else{$('exKg').value=s.kg||'';$('exReps').value=s.reps}}
+ const p=prevOf($('exName').value,cur+'~');if(p){const s=p.ss[p.ss.length-1];if(skind(s)==='t'){$('exTMin').value=s.min}else if(s.km!=null){$('exKm').value=s.km;$('exMin').value=s.min||'';$('exSpd').value=s.spd||''}else{$('exKg').value=s.kg||'';$('exReps').value=s.reps}}
  distMode();showInfo();showPrev();renderRes();(!$('timeRow').hidden?$('exTMin'):!$('cardRow').hidden?$('exKm'):$('kgBox').hidden?$('exReps'):$('exKg')).focus();
 }
 function showPrev(){
@@ -976,8 +979,8 @@ $('fWork').onsubmit=e=>{e.preventDefault();if(e.submitter&&e.submitter.type==='s
  const md0=ex?exMode(ex):'w';
  if(ex&&md0==='t'){const min=parseInt($('exTMin').value)||0;if(!(min>0))return;const m=sel&&norm(sel.k)===norm(ex)?sel:findEx(ex);
   edit(cur,d=>{d.sets.push({id:uid(),ex,eid:m?m.i:null,min,t:Date.now(),...nb(d,ex),...PL0()})},ex+' '+min+'분 '+(plan?'계획에 담음':'추가'));lastAddOk=true;plan=false;return}
- if(ex&&md0==='d'){const km=Math.round((parseFloat($('exKm').value)||0)*100)/100,min=parseInt($('exMin').value)||0;if(!(km>0))return;
-  const m=sel&&norm(sel.k)===norm(ex)?sel:findEx(ex);edit(cur,d=>{d.sets.push({id:uid(),ex,eid:m?m.i:null,km,min,t:Date.now(),...nb(d,ex),...PL0()})},ex+' '+f1(km)+'km '+(plan?'계획에 담음':'추가'));lastAddOk=true;plan=false;return}
+ if(ex&&md0==='d'){const km=Math.round((parseFloat($('exKm').value)||0)*100)/100,min=parseInt($('exMin').value)||0,spd=Math.round((parseFloat($('exSpd').value)||0)*10)/10;if(!(km>0))return;
+  const m=sel&&norm(sel.k)===norm(ex)?sel:findEx(ex);edit(cur,d=>{d.sets.push({id:uid(),ex,eid:m?m.i:null,km,min,...(spd>0?{spd}:{}),t:Date.now(),...nb(d,ex),...PL0()})},ex+' '+km+'km '+(plan?'계획에 담음':'추가'));lastAddOk=true;plan=false;return}
  if(!ex||!reps)return;
  const m=sel&&norm(sel.k)===norm(ex)?sel:findEx(ex),eid=m?m.i:null;
  edit(cur,d=>{const b=nb(d,ex);for(let i=0;i<n;i++)d.sets.push({id:uid(),ex,eid,kg,reps,t:Date.now(),...b,...PL0()})},ex+' '+n+'세트 '+(plan?'계획에 담음':'추가'));lastAddOk=true;plan=false;
@@ -1044,7 +1047,7 @@ $('workList').addEventListener('keydown',e=>{
 function openSet(id){const d=day(cur),s=d.sets.find(x=>x.id===id);if(!s)return;seId=id;
  const k=skind(s),same=d.sets.filter(x=>bk(x)===bk(s)),i=same.indexOf(s),rest=same.length-i-1,r=k==='w'&&exMode(s.ex)==='r'&&!+s.kg;
  $('setTitle').textContent=s.ex+' '+(i+1)+'세트';$('setSub').textContent=s.done===false?'아직 체크 안 한 세트예요':'완료한 세트예요';
- $('seKgR').hidden=k!=='w'||r;$('seRepsR').hidden=k!=='w';$('seKmR').hidden=k!=='d';$('seMinR').hidden=k==='w';
+ $('seKgR').hidden=k!=='w'||r;$('seRepsR').hidden=k!=='w';$('seKmR').hidden=k!=='d';$('seSpdR').hidden=k!=='d';$('seSpd').value=s.spd||'';$('seMinR').hidden=k==='w';
  $('seKg').value=+s.kg||0;$('seReps').value=s.reps??'';$('seKm').value=s.km??'';$('seMin').value=s.min??'';
  $('seRestR').hidden=!rest;$('seRest').checked=false;$('seRestT').textContent='아래 '+rest+'개 세트에도 똑같이 적용';
  $('setDlg').showModal();const f=$('fSet').querySelector('.row:not([hidden]) input');f&&f.select()}
@@ -1054,7 +1057,7 @@ $('fSet').onsubmit=e=>{e.preventDefault();const d0=day(cur),s0=d0.sets.find(x=>x
  const k=skind(s0),v={};
  if(k==='w'){const reps=parseInt($('seReps').value);if(!(reps>0))return;v.reps=reps;v.kg=$('seKgR').hidden?0:Math.max(0,parseFloat($('seKg').value)||0)}
  else if(k==='t'){const m=parseInt($('seMin').value);if(!(m>0))return;v.min=m}
- else{const km=Math.round((parseFloat($('seKm').value)||0)*100)/100;if(!(km>0))return;v.km=km;v.min=parseInt($('seMin').value)||0}
+ else{const km=Math.round((parseFloat($('seKm').value)||0)*100)/100;if(!(km>0))return;v.km=km;v.min=parseInt($('seMin').value)||0;const sp=Math.round((parseFloat($('seSpd').value)||0)*10)/10;if(sp>0)v.spd=sp;else v.spd=undefined}
  const all=$('seRest').checked,same=d0.sets.filter(x=>bk(x)===bk(s0)),i=same.indexOf(s0),ids=new Set((all?same.slice(i):[s0]).filter(x=>skind(x)===k).map(x=>x.id));
  $('setDlg').close();
  edit(cur,d=>{d.sets.forEach(x=>{if(ids.has(x.id))Object.assign(x,v)})},s0.ex+' '+(i+1)+'세트'+(ids.size>1?' 외 '+(ids.size-1)+'개':'')+' → '+setTxt({...s0,...v}));
@@ -1079,6 +1082,11 @@ $('restSeg').onclick=e=>{const b=e.target.closest('[data-rest]');if(!b)return;co
 $('restGo').onclick=()=>restStart(restSec()||90);
 $('rest').onclick=e=>{const b=e.target.closest('[data-rs]');if(b){if(rDoneT){restStart(Math.max(15,+b.dataset.rs));return}rEnd=Math.max(Date.now()+1000,rEnd+(+b.dataset.rs)*1000);rTot=Math.max(rTot,(rEnd-Date.now())/1000);localStorage.setItem('restEnd',rEnd);localStorage.setItem('restTot',rTot);restTick();return}if(e.target.closest('#restX'))restStop()};
 if(rEnd&&rEnd>Date.now()-300000){rDoneT=rEnd<Date.now()?1:0;restTick();rInt=setInterval(restTick,250)}else restStop();
+function linkSpd(sp,mi,km){const g=i=>parseFloat($(i).value)||0;
+ const fromSp=()=>{const a=g(sp),m=g(mi);if(a>0&&m>0)$(km).value=Math.round(a*m/60*100)/100};
+ $(sp).addEventListener('input',fromSp);$(mi).addEventListener('input',()=>{if(g(sp)>0)fromSp();else if(g(km)>0&&g(mi)>0)$(sp).value=Math.round(g(km)/(g(mi)/60)*10)/10});
+ $(km).addEventListener('input',()=>{const k=g(km),m=g(mi);if(k>0&&m>0)$(sp).value=Math.round(k/(m/60)*10)/10})}
+linkSpd('exSpd','exMin','exKm');linkSpd('seSpd','seMin','seKm');
 const addWater=ml=>{if(ml>0)edit(cur,d=>d.water.push({id:uid(),ml,t:Date.now()}),'물 '+ml+'ml 추가')};
 document.querySelectorAll('[data-ml]').forEach(b=>b.onclick=()=>addWater(+b.dataset.ml));
 $('fWater').onsubmit=e=>{e.preventDefault();addWater(parseInt($('wCustom').value));$('wCustom').value=''};
@@ -1209,11 +1217,11 @@ function loadRt(r){
   const oc={};for(const it of r.items){const tl=itemList(it),k=lkind(tl[0]),o=oc[it.ex]=(oc[it.ex]||0)+1,p=prevOf(it.ex,cur+'~');let ps=[];
    if(p){const bl=[];const gm=new Map();p.ss.forEach(x=>{const q=bk(x);if(!gm.has(q)){gm.set(q,[]);bl.push(gm.get(q))}gm.get(q).push(x)});if(o<=bl.length)ps=bl[o-1].filter(x=>skind(x)===k)}
    if(ps.length)src.add(p.k);const blk=uid();
-   tl.forEach((tv,i)=>{const v=ps.length?sv(ps[Math.min(i,ps.length-1)]):tv;d.sets.push({id:uid(),ex:it.ex,eid:it.eid||null,blk,...(k==='w'?{kg:v.kg,reps:v.reps}:k==='t'?{min:v.min}:{km:v.km,min:v.min}),t:Date.now(),done:false});n++})}
+   tl.forEach((tv,i)=>{const v=ps.length?sv(ps[Math.min(i,ps.length-1)]):tv;d.sets.push({id:uid(),ex:it.ex,eid:it.eid||null,blk,...(k==='w'?{kg:v.kg,reps:v.reps}:k==='t'?{min:v.min}:{km:v.km,min:v.min,...(v.spd?{spd:v.spd}:{})}),t:Date.now(),done:false});n++})}
   d.rt={id:r.id,name:r.name,pre};d.rt.base=dayItems(d)},'"'+r.name+'" 루틴 불러옴');
  const ks=[...src].sort();toast('"'+r.name+'" '+n+'세트를 계획에 담았어요'+(ks.length?' · '+ks.map(k=>{const t=parse(k);return(t.getMonth()+1)+'/'+t.getDate()}).join(', ')+' 기록 기준':''));};
 /* routine sync helpers */
-const sv=s=>skind(s)==='t'?{min:+s.min||0}:s.km!=null?{km:+s.km||0,min:+s.min||0}:{kg:+s.kg||0,reps:+s.reps||0};
+const sv=s=>skind(s)==='t'?{min:+s.min||0}:s.km!=null?{km:+s.km||0,min:+s.min||0,...(+s.spd?{spd:+s.spd}:{})}:{kg:+s.kg||0,reps:+s.reps||0};
 const lkind=v=>v.km!=null?'d':v.reps==null?'t':'w';
 const itemList=it=>Array.isArray(it.list)&&it.list.length?it.list:Array.from({length:it.sets||1},()=>it.tm!=null?{min:+it.tm||0}:it.km!=null?{km:+it.km||0,min:+it.min||0}:{kg:+it.kg||0,reps:+it.reps||0});
 const dayItems=(d,excl)=>{const ex=new Set(excl||(d.rt&&d.rt.pre)||[]),g=new Map();for(const x of d.sets){if(ex.has(x.id))continue;const q=bk(x),it=g.get(q)||{ex:x.ex,eid:x.eid||null,list:[]};it.list.push(sv(x));g.set(q,it)}return[...g.values()]};
@@ -1227,7 +1235,7 @@ function rtDiff(d){
  base.forEach(b=>{if(!cm.has(b.k))m.push(b.lb+' 빠짐')});
  cu.forEach(c=>{const b=bm.get(c.k);if(!b)return;const ch=[];
   if(b.list.length!==c.list.length)ch.push(b.list.length+'→'+c.list.length+'세트');
-  const f=new Set();for(let i=0;i<Math.min(b.list.length,c.list.length);i++)for(const[k,l]of[['kg','무게'],['reps','횟수'],['km','거리'],['min','시간']])if((b.list[i][k]??null)!==(c.list[i][k]??null))f.add(l);
+  const f=new Set();for(let i=0;i<Math.min(b.list.length,c.list.length);i++)for(const[k,l]of[['kg','무게'],['reps','횟수'],['km','거리'],['min','시간'],['spd','속도']])if((b.list[i][k]??null)!==(c.list[i][k]??null))f.add(l);
   if(f.size)ch.push([...f].join('·')+' 변경');if(ch.length)m.push(c.lb+' '+ch.join(', '))});
  const bo=base.map(x=>x.k).filter(n=>cm.has(n)),co=cu.map(x=>x.k).filter(n=>bm.has(n));if(bo.join('\n')!==co.join('\n'))m.push('운동 순서 변경');
  return m.length?{r,cu:cu0,sig,m}:null}
