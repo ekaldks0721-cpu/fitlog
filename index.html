@@ -355,6 +355,7 @@ nav a .pxi svg{width:18px;height:18px}
 .exh h3{font-size:17px;margin:0;gap:6px;min-width:0;flex:1}
 .exh .exn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .exh .occ{flex:none}
+.exh .exdel{flex:none;width:28px;height:28px;font-size:16px}
 .exh .prog{flex:none;font-size:14px;color:var(--px-grn);font-weight:700;font-variant-numeric:tabular-nums}.exh .prog.all{color:var(--mut);font-weight:400}
 .exm{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;margin-top:3px;font-size:13px;color:var(--mut);line-height:1.5}
 .gl{border:0;background:none;padding:0;font:inherit;font-size:13px;color:var(--px-ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:24px}
@@ -791,7 +792,7 @@ function renderWork(d){
   const e=findEx(n,ss[0].eid);
   const st=!dn.length?'':km?f1(km)+'km'+(mn?' · '+fmt(mn)+'분':''):ss.every(s=>skind(s)==='t')?fmt(mn)+'분':(top?'최고 '+f1(top)+'kg · ':'')+'볼륨 '+fmt(v)+'kg';
   const rs=(ss.find(x=>x.rest)||{}).rest,meta=[e&&e.c==='my'?esc(e.n):e?esc(musTxt(e))+' · '+esc(EQ[e.e]||e.e):'',st,rs?'휴식 '+restTxt(rs):''].filter(Boolean).join(' · ');
-  return '<div class="ex" data-exn="'+esc(n)+'" data-bk="'+esc(bkey)+'"><div class="exh"><h3>'+(g.size>1?'<button type="button" class="grip" data-grip aria-label="'+esc(n)+(occT[n]>1?' '+oc+'번째':'')+' 순서 바꾸기 (끌거나 위아래 화살표)" title="끌어서 순서 바꾸기"></button>':'')+'<span class="exn">'+esc(n)+'</span>'+(occT[n]>1?'<span class="occ">'+oc+'번째</span>':'')+'</h3><span class="prog'+(pl?'':' all')+'">'+dn.length+'/'+ss.length+'</span></div>'
+  return '<div class="ex" data-exn="'+esc(n)+'" data-bk="'+esc(bkey)+'"><div class="exh"><h3>'+(g.size>1?'<button type="button" class="grip" data-grip aria-label="'+esc(n)+(occT[n]>1?' '+oc+'번째':'')+' 순서 바꾸기 (끌거나 위아래 화살표)" title="끌어서 순서 바꾸기"></button>':'')+'<span class="exn">'+esc(n)+'</span>'+(occT[n]>1?'<span class="occ">'+oc+'번째</span>':'')+'</h3><span class="prog'+(pl?'':' all')+'">'+dn.length+'/'+ss.length+'</span><button type="button" class="x exdel" data-delex="'+esc(bkey)+'" aria-label="'+esc(n)+(occT[n]>1?' '+oc+'번째':'')+' 운동 삭제" title="이 운동 삭제">×</button></div>'
    +'<div class="exm">'+(meta?'<span>'+meta+'</span>':'')+(e&&e.c!=='my'?'<button type="button" class="gl" data-guide="'+esc(e.i)+'">'+(hasImg(e)?'사진·설명':'설명')+'</button>':'')+'</div>'+(e&&e.c==='my'&&e.note?'<p class="hint" style="margin:4px 0 0">'+esc(e.note)+'</p>':'')+'<div class="sets">'+
   ss.map((s,i)=>'<span class="set '+(s.done===false?'plan':'done')+'"'+(ss.length>1?' data-sid="'+esc(s.id)+'" title="끌어서 세트 순서 바꾸기"':'')+'><button type="button" class="ck" data-ck="'+esc(s.id)+'" aria-pressed="'+(s.done!==false)+'" aria-label="'+(i+1)+'세트 '+(s.done===false?'완료 체크':'체크 해제')+'">'+(s.done===false?'':'✓')+'</button><i>'+(i+1)+'</i> <button type="button" class="sv" data-edit="'+esc(s.id)+'" aria-label="'+(i+1)+'세트 수정: '+esc(setTxt(s))+'"><b>'+esc(skind(s)!=='w'?setTxt(s):(+s.kg?f1(s.kg)+'kg':'맨몸'))+'</b>'+(skind(s)!=='w'?'':' × '+esc(s.reps))+(s.km!=null&&+s.spd?'<small class="spd">'+f1(s.spd)+'km/h</small>':'')+'</button><button class="x" data-del="'+esc(s.id)+'" aria-label="세트 삭제">×</button></span>').join('')+
   '<div class="acts"><button class="addset" data-dup="'+esc(ss[ss.length-1].id)+'">'+(km||skind(ss[ss.length-1])==='t'?'+ 같은 기록':'+ 세트')+'</button><button class="addset" data-again="'+esc(bkey)+'" aria-label="'+esc(n)+' 따로 한 번 더 추가" title="이 운동을 따로 한 번 더">+ 따로</button></div></div></div>'}).join('');
@@ -996,6 +997,7 @@ $('workList').onclick=e=>{
  const gb=e.target.closest('[data-guide]');if(gb&&byId[gb.dataset.guide])return openGuide(byId[gb.dataset.guide]);
  const del=e.target.closest('[data-del]'),dup=e.target.closest('[data-dup]');
  if(del)edit(cur,d=>{d.sets=d.sets.filter(s=>s.id!==del.dataset.del)},'세트 삭제');
+ const dx=e.target.closest('[data-delex]');if(dx){const ss=day(cur).sets.filter(x=>bk(x)===dx.dataset.delex);if(!ss.length)return;edit(cur,d=>{d.sets=d.sets.filter(x=>bk(x)!==dx.dataset.delex)},ss[0].ex+' '+ss.length+'세트 삭제');return}
  const ag=e.target.closest('[data-again]');if(ag){const d0=day(cur),src=d0.sets.filter(x=>bk(x)===ag.dataset.again);if(!src.length)return;const nm=src[0].ex;
   edit(cur,d=>{const ss=d.sets.filter(x=>bk(x)===ag.dataset.again),i=d.sets.indexOf(ss[ss.length-1]),blk=uid();d.sets.splice(i+1,0,...ss.map(x=>({...x,id:uid(),blk,t:Date.now(),done:false})))},nm+' '+src.length+'세트를 따로 한 번 더 담았어요');return}
  if(dup)edit(cur,d=>{const s=d.sets.find(s=>s.id===dup.dataset.dup);if(s){const i=d.sets.lastIndexOf(d.sets.filter(x=>bk(x)===bk(s)).pop());d.sets.splice(i+1,0,{...s,id:uid(),t:Date.now()})}});
