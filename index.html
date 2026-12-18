@@ -104,6 +104,8 @@ body.dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .sets{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .set{display:flex;align-items:center;gap:6px;background:var(--card);border-radius:12px;padding:6px 6px 6px 12px;font-variant-numeric:tabular-nums}
 .set i{font-style:normal;color:var(--mut);font-size:13px}
+.set[data-sid]{cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.set.sdrag{outline:2px dashed var(--hot);outline-offset:2px;opacity:.85;transform:scale(1.05);z-index:2;position:relative;cursor:grabbing}
 .x{width:32px;height:32px;border:0;border-radius:9px;background:transparent;color:var(--mut);font-size:18px;line-height:1}
 .x:hover{background:var(--line);color:var(--hot)}
 .addset{height:44px;border:1px dashed var(--line);background:transparent;border-radius:12px;padding:0 12px;font-size:14px;color:var(--mut)}
@@ -407,7 +409,7 @@ nav a .pxi svg{width:18px;height:18px}
     </div>
     <p class="hint" id="exPrev"></p>
     <div class="row r2 subr"><button class="btn hot" type="submit">세트 추가</button><button class="btn" type="button" id="planAdd">계획에 담기</button></div>
-    <p class="hint" style="margin:6px 0 0">계획에 담으면 오른쪽 목록에 빈 칸으로 들어가요. 세트를 마칠 때마다 체크하세요.</p>
+    <p class="hint" style="margin:6px 0 0">계획에 담으면 오른쪽 목록에 빈 칸으로 들어가요. 세트를 마칠 때마다 체크하세요. 운동 순서는 ☰ 손잡이로, 세트 순서는 세트를 끌어서 바꿔요(휴대폰은 꾹 누른 채 끌기).</p>
     <button class="btn g full" type="button" id="myOpen" style="margin-top:10px">+ 목록에 없는 운동 추가 (요가·수영·발레 등)</button>
    </form>
    <div>
@@ -730,7 +732,7 @@ function renderWork(d){
   const dn=ss.filter(s=>s.done!==false),v=dn.reduce((a,s)=>a+(+s.kg||0)*(+s.reps||0),0),top=Math.max(0,...dn.map(s=>+s.kg||0)),km=dn.reduce((a,s)=>a+(+s.km||0),0),mn=dn.reduce((a,s)=>a+(+s.min||0),0),pl=ss.length-dn.length;
   const e=findEx(n,ss[0].eid);
   return '<div class="ex" data-exn="'+esc(n)+'"><div class="exh"><h3>'+(g.size>1?'<button type="button" class="grip" data-grip aria-label="'+esc(n)+' 순서 바꾸기 (끌거나 위아래 화살표)" title="끌어서 순서 바꾸기"></button>':'')+esc(n)+'</h3><small>'+(pl?'<span class="prog">'+dn.length+'/'+ss.length+' 완료</span> · ':'')+(!dn.length?'계획만 있어요':km?'총 '+f1(km)+'km'+(mn?' · '+fmt(mn)+'분':''):ss.every(s=>skind(s)==='t')?'총 '+fmt(mn)+'분':dn.length+'세트 · 최고 '+f1(top)+'kg · 볼륨 '+fmt(v)+'kg')+'</small></div>'+(e&&e.c==='my'?'<div class="tag my">'+esc(e.n)+'</div>'+(e.note?'<p class="hint" style="margin:4px 0 0">'+esc(e.note)+'</p>':''):e?'<div class="tag">'+esc(musTxt(e))+' · '+esc(EQ[e.e]||e.e)+'</div><button type="button" class="guide-b" data-guide="'+esc(e.i)+'">'+(hasImg(e)?'동작 사진·설명':'동작 설명')+'</button>':'')+'<div class="sets">'+
-  ss.map((s,i)=>'<span class="set '+(s.done===false?'plan':'done')+'"><button type="button" class="ck" data-ck="'+esc(s.id)+'" aria-pressed="'+(s.done!==false)+'" aria-label="'+(i+1)+'세트 '+(s.done===false?'완료 체크':'체크 해제')+'">'+(s.done===false?'':'✓')+'</button><i>'+(i+1)+'</i> <b>'+esc(skind(s)!=='w'?setTxt(s):(+s.kg?f1(s.kg)+'kg':'맨몸'))+'</b>'+(skind(s)!=='w'?'':' × '+esc(s.reps))+'<button class="x" data-del="'+esc(s.id)+'" aria-label="세트 삭제">×</button></span>').join('')+
+  ss.map((s,i)=>'<span class="set '+(s.done===false?'plan':'done')+'"'+(ss.length>1?' data-sid="'+esc(s.id)+'" title="끌어서 세트 순서 바꾸기"':'')+'><button type="button" class="ck" data-ck="'+esc(s.id)+'" aria-pressed="'+(s.done!==false)+'" aria-label="'+(i+1)+'세트 '+(s.done===false?'완료 체크':'체크 해제')+'">'+(s.done===false?'':'✓')+'</button><i>'+(i+1)+'</i> <b>'+esc(skind(s)!=='w'?setTxt(s):(+s.kg?f1(s.kg)+'kg':'맨몸'))+'</b>'+(skind(s)!=='w'?'':' × '+esc(s.reps))+'<button class="x" data-del="'+esc(s.id)+'" aria-label="세트 삭제">×</button></span>').join('')+
   '<button class="addset" data-dup="'+esc(ss[ss.length-1].id)+'">'+(km||skind(ss[ss.length-1])==='t'?'+ 같은 기록':'+ 같은 세트')+'</button></div></div>'}).join('');
 }
 function renderRes(){
@@ -943,6 +945,30 @@ $('workList').addEventListener('pointerdown',e=>{
   it.classList.remove('dragging');document.body.classList.remove('dragging');
   const now=[...box.querySelectorAll('.ex')].map(x=>x.dataset.exn);if(now.join('\n')!==start.join('\n'))exOrder(now)};
  window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);
+});
+const setOrder=(n,ids,msg)=>edit(cur,d=>{const pos=[];d.sets.forEach((s,i)=>{if(s.ex===n)pos.push(i)});const by=new Map(d.sets.map(s=>[s.id,s])),cur2=pos.map(i=>d.sets[i]);const o=[...ids.map(id=>by.get(id)).filter(s=>s&&s.ex===n),...cur2.filter(s=>!ids.includes(s.id))];pos.forEach((p,k)=>d.sets[p]=o[k])},msg||n+' 세트 순서를 바꿨어요');
+let sDrag=null;
+$('workList').addEventListener('pointerdown',e=>{
+ const it=e.target.closest('.set[data-sid]');if(!it||e.target.closest('button')||e.button>0)return;
+ const box=it.parentNode,x0=e.clientX,y0=e.clientY,touch=e.pointerType!=='mouse',ids=()=>[...box.querySelectorAll('.set[data-sid]')].map(x=>x.dataset.sid),start=ids().join();
+ let on=false,timer=0;
+ const begin=()=>{on=true;sDrag=it;it.classList.add('sdrag');document.body.classList.add('dragging');if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){}};
+ const renum=()=>box.querySelectorAll('.set[data-sid]').forEach((x,i)=>{const n=x.querySelector('i');if(n)n.textContent=i+1});
+ const place=(x,y)=>{for(const c of box.querySelectorAll('.set[data-sid]:not(.sdrag)')){const r=c.getBoundingClientRect();if(y>=r.top&&y<=r.bottom&&x>=r.left-4&&x<=r.right+4){box.insertBefore(it,x<r.left+r.width/2?c:c.nextSibling);renum();return}}};
+ const mv=ev=>{if(!on){const d=Math.hypot(ev.clientX-x0,ev.clientY-y0);if(touch){if(d>8)end()}else if(d>5)begin();return}place(ev.clientX,ev.clientY)};
+ const end=()=>{clearTimeout(timer);removeEventListener('pointermove',mv);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);
+  if(!on)return;on=false;sDrag=null;it.classList.remove('sdrag');document.body.classList.remove('dragging');
+  const now=ids();if(now.join()!==start)setOrder(it.closest('.ex').dataset.exn,now)};
+ if(touch)timer=setTimeout(begin,350);
+ addEventListener('pointermove',mv);addEventListener('pointerup',end);addEventListener('pointercancel',end);
+});
+document.addEventListener('touchmove',e=>{if(sDrag)e.preventDefault()},{passive:false});
+document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.set[data-sid]'))e.preventDefault()});
+$('workList').addEventListener('keydown',e=>{
+ const c=e.target.closest('.set[data-sid] .ck');if(!c||!e.altKey||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'&&e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;e.preventDefault();
+ const it=c.closest('.set'),l=[...it.parentNode.querySelectorAll('.set[data-sid]')].map(x=>x.dataset.sid),id=it.dataset.sid,i=l.indexOf(id),j=i+(e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:1);
+ if(j<0||j>=l.length)return;l.splice(i,1);l.splice(j,0,id);const n=it.closest('.ex').dataset.exn;setOrder(n,l,n+' '+(i+1)+'세트를 '+(j+1)+'번째로 옮겼어요');
+ requestAnimationFrame(()=>{const b=document.querySelector('[data-ck="'+CSS.escape(id)+'"]');b&&b.focus()});
 });
 $('workList').addEventListener('keydown',e=>{
  const h=e.target.closest('[data-grip]');if(!h||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;e.preventDefault();
