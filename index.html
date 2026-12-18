@@ -303,8 +303,20 @@ nav a .pxi svg{width:18px;height:18px}
 .wchips button[aria-pressed=true]{background:var(--px-hi)}
 .wchips button:not([disabled]):active{transform:translate(2px,2px);box-shadow:none}
 .wchips .pxi svg,.shr .pxi svg,.ped .pxi svg{width:12px;height:12px}
-#bWho{margin:6px 0 0}
-@media(max-width:760px){.pstat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pstat{grid-template-columns:repeat(5,minmax(0,1fr))}
+#v-band .grid2{grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:start}@media(max-width:860px){#v-band .grid2{grid-template-columns:minmax(0,1fr)}}
+.bcat{flex-wrap:wrap;margin:0 0 16px}.bcat button{flex:1 1 auto}
+#bPanel .seg{margin:0 0 8px;flex-wrap:wrap}#bPanel h3{font-size:14px;margin:14px 0 2px;color:var(--mut)}
+.prv{flex:none;width:76px;display:flex;justify-content:center;align-items:center;min-height:40px;background:var(--px-soft);border:2px solid var(--px-line);padding:3px}
+.prv svg{max-width:100%;height:auto;image-rendering:pixelated}
+.sht{flex:1;min-width:0}.max.on{color:var(--px-grn);font-weight:700}
+.wbands{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.wb{border:2px solid var(--px-line);background:var(--px-bg);box-shadow:3px 3px 0 var(--px-line);padding:8px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
+.wb.got{background:var(--px-soft)}.wb svg{image-rendering:pixelated;max-width:100%}.wb b{font-size:14px;word-break:keep-all}.wb small{color:var(--mut);font-size:12px}
+.wb .btn{height:36px;padding:0 10px;display:inline-flex;align-items:center;gap:3px;margin-top:4px}.wb .pxi svg{width:12px;height:12px}
+.skins{display:flex;flex-wrap:wrap;gap:6px}.skins button{width:32px;height:32px;border:2px solid var(--px-line);box-shadow:2px 2px 0 var(--px-line)}.skins button[aria-pressed=true]{outline:3px solid var(--px-hi);outline-offset:1px}
+.wchips .sw{display:inline-block;width:10px;height:10px;border:2px solid var(--px-line);margin-right:4px;vertical-align:-1px}
+@media(max-width:760px){.pstat{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:560px){nav a{padding:8px 10px 7px;font-size:14px}nav a .pxi{display:none}.ward{grid-template-columns:minmax(0,1fr)}.ward>svg{margin:0 auto}}
 </style>
 </head>
@@ -513,19 +525,13 @@ nav a .pxi svg{width:18px;height:18px}
   <div id="bShop">
    <div class="bhead"><h2 id="bTitle" style="margin:0">밴드</h2><span class="hint" style="margin:0">무대를 누르면 관객이 환호해요</span></div>
    <div class="stage" role="button" tabindex="0" aria-label="밴드 무대"><svg id="bStage" viewBox="0 0 192 108" shape-rendering="crispEdges" role="img" aria-label="밴드 공연 무대 그림"></svg><div class="bbub" id="bBub" hidden></div></div>
-   <div class="pstat"><div><b id="bCoins">0</b><small>코인</small></div><div><b id="bFans">0</b><small>팬</small></div><div><b id="bRank">무명 밴드</b><small>등급</small></div><div><b id="bPow">0</b><small>밴드 파워</small></div></div>
+   <div class="pstat"><div><b id="bCoins">0</b><small>코인</small></div><div><b id="bFans">0</b><small>팬</small></div><div><b id="bRank">무명 밴드</b><small>등급</small></div><div><b id="bPow">0</b><small>밴드 파워</small></div><div><b id="bWb">0</b><small>팔찌</small></div></div>
+   <div class="seg bcat" id="bCat" role="group" aria-label="밴드 메뉴"></div>
    <div class="grid2">
-    <div class="bcol">
-     <div class="panel"><h2>멤버 · 악기</h2><div id="bMem"></div></div>
-     <div class="panel"><h2>옷장</h2><p class="hint" style="margin-top:0">멤버를 고르고 옷을 눌러 갈아입혀요. 산 옷은 모든 멤버가 같이 입을 수 있어요.</p><div class="seg" id="bWho"></div><div class="ward"><svg id="bPrev" viewBox="0 0 32 52" shape-rendering="crispEdges" role="img" aria-label="옷 미리보기"></svg><div id="bWard"></div></div></div>
-    </div>
-    <div class="bcol">
-     <div class="panel"><h2>장비</h2><div id="bGear"></div><h3 style="margin-top:14px">페달보드</h3><div class="peds" id="bPed"></div></div>
-     <div class="panel"><h2>공연장</h2><div id="bVen"></div></div>
-     <div class="panel"><h2>코인 얻는 법</h2><ul class="xpr" id="bRules"></ul>
-      <p class="hint">팬 수는 지금까지 모은 코인에 밴드 파워 보너스를 곱해서 정해져요. 밴드 파워는 멤버와 장비에 쓴 코인만큼 올라가요.</p>
-      <form id="bNameF" class="rtf"><input id="bName" maxlength="16" placeholder="밴드 이름" autocomplete="off" aria-label="밴드 이름"><button class="btn g" type="submit">이름 짓기</button></form></div>
-    </div>
+    <div class="panel" id="bPanel"></div>
+    <div class="panel"><h2>코인 얻는 법</h2><ul class="xpr" id="bRules"></ul>
+     <p class="hint">팬 수는 지금까지 모은 코인에 밴드 파워 보너스를 곱해서 정해져요. 밴드 파워는 멤버와 장비(악기·앰프·페달·PA·조명)에 쓴 코인만큼 올라가요. 팬과 파워가 쌓이면 더 큰 페스티벌에 설 수 있어요.</p>
+     <form id="bNameF" class="rtf"><input id="bName" maxlength="16" placeholder="밴드 이름" autocomplete="off" aria-label="밴드 이름"><button class="btn g" type="submit">이름 짓기</button></form></div>
    </div>
   </div>
  </section>
@@ -1125,15 +1131,25 @@ const ACCS={
  chain:{n:'체인 목걸이',c:25,d:(F,s)=>{[[9,15],[10,16],[11,17],[12,17],[13,16],[14,15]].forEach(([x,y])=>s(x,y,GD));s(11,18,GD);s(12,18,GD)}},
  star_glasses:{n:'별 선글라스',c:40,d:(F,s)=>{const c='#F878B8';[[8,6],[9,7],[10,6],[8,8],[10,8],[9,8],[9,6],[13,6],[14,7],[15,6],[13,8],[15,8],[14,8],[14,6]].forEach(([x,y])=>s(x,y,c));s(9,7,'#F8E048');s(14,7,'#F8E048');s(11,7,c);s(12,7,c)}},
  crown:{n:'왕관',c:200,d:(F,s)=>{F(8,-1,15,1,GD);[[8,-3],[8,-2],[11,-3],[12,-3],[11,-2],[12,-2],[15,-3],[15,-2]].forEach(([x,y])=>s(x,y,GD));s(11,0,'#E84848');s(12,0,'#E84848');s(9,0,'#58A8F0');s(14,0,'#58C058')}}};
-const WARD={top:TOPS,bottom:BOTTOMS,shoes:SHOES,acc:ACCS},SLOTN={top:'상의',bottom:'하의',shoes:'신발',acc:'소품'};
+const HAIRS={h_short:{n:'짧은 머리',c:0,st:'short'},h_spiky:{n:'삐죽 머리',c:0,st:'spiky'},h_long:{n:'긴 생머리',c:0,st:'long'},h_mohawk:{n:'모히칸',c:0,st:'mohawk'},h_bun:{n:'똥머리',c:0,st:'bun'},
+ h_buzz:{n:'버즈컷',c:30,st:'buzz'},h_bob:{n:'단발 보브',c:40,st:'bob'},h_pony:{n:'포니테일',c:40,st:'pony'},h_curly:{n:'곱슬 머리',c:60,st:'curly'},h_twin:{n:'양갈래',c:60,st:'twin'},h_wolf:{n:'울프컷',c:70,st:'wolf'},h_afro:{n:'아프로',c:80,st:'afro'}};
+const DYES={c_nat:{n:'원래 색',c:0},c_black:{n:'흑발',c:20,col:'#2A2430'},c_brown:{n:'갈색',c:20,col:'#7A4A2A'},c_blond:{n:'금발',c:40,col:'#F0D060'},c_plat:{n:'백금발',c:60,col:'#F0ECD8'},c_silver:{n:'은발',c:60,col:'#B8C0C8'},
+ c_red:{n:'빨강',c:50,col:'#D83838'},c_pink:{n:'분홍',c:50,col:'#F088C0'},c_blue:{n:'파랑',c:50,col:'#4870E0'},c_green:{n:'초록',c:50,col:'#48B058'},c_purple:{n:'보라',c:60,col:'#9058D0'},c_orange:{n:'주황',c:50,col:'#F08838'}};
+const WARD={hair:HAIRS,dye:DYES,top:TOPS,bottom:BOTTOMS,shoes:SHOES,acc:ACCS},SLOTN={hair:'헤어스타일',dye:'헤어 컬러',top:'상의',bottom:'하의',shoes:'신발',acc:'소품'};
 function hairD(F,s,st,h){const d=shade(h,-.25);
  if(st==='long'){F(7,1,16,4,h);F(5,3,7,15,h);F(16,3,18,15,h);s(8,5,h);s(15,5,h);for(let y=5;y<=15;y+=2){s(5,y,d);s(18,y,d)}s(9,2,shade(h,.2))}
  else if(st==='spiky'){F(7,1,16,4,h);[[7,0],[8,-1],[8,0],[10,-2],[10,-1],[10,0],[11,0],[13,-2],[13,-1],[13,0],[12,0],[15,-1],[15,0],[16,0],[6,2],[6,3],[17,2],[17,3]].forEach(([x,y])=>s(x,y,h));s(9,5,h);s(14,5,h);s(10,1,d);s(13,2,d)}
  else if(st==='mohawk'){F(10,-3,13,4,h);F(10,-3,10,4,d);for(let x=7;x<=16;x++){if(x<10||x>13){s(x,3,shade(h,-.45))}}}
  else if(st==='bun'){F(7,1,16,4,h);F(6,3,6,9,h);F(17,3,17,9,h);F(10,-3,13,0,h);s(10,-3,null);s(13,-3,null);s(11,-2,d);s(8,5,h);s(15,5,h);F(14,0,14,0,'#F8F8F0')}
  else if(st==='afro'){F(5,-2,18,5,h);F(4,0,19,8,h);for(let y=-2;y<=8;y++)for(let x=4;x<=19;x++)if((x*3+y*5)%7===0&&(y<5||x<7||x>16))s(x,y,d);F(7,5,16,6,null);F(7,5,16,6,null)}
+ else if(st==='buzz'){F(7,1,16,3,h);F(6,3,6,5,h);F(17,3,17,5,h);for(let x=7;x<=16;x+=2)s(x,2,d)}
+ else if(st==='bob'){F(7,1,16,4,h);F(5,3,6,11,h);F(17,3,18,11,h);F(8,5,15,5,h);s(10,5,d);s(13,5,d);F(5,11,6,11,d);F(17,11,18,11,d);s(9,2,shade(h,.2))}
+ else if(st==='pony'){F(7,1,16,4,h);F(6,3,6,6,h);F(17,3,17,6,h);s(8,5,h);F(18,3,19,5,h);F(19,6,21,14,h);F(19,15,20,16,h);s(18,4,'#E84848');for(let y=7;y<=14;y+=2)s(20,y,d)}
+ else if(st==='curly'){F(6,-1,17,4,h);F(5,1,5,10,h);F(18,1,18,10,h);for(let x=6;x<=17;x+=2)s(x,-2,h);for(let y=0;y<=10;y+=2){s(4,y,h);s(19,y,h)}s(8,5,h);s(15,5,h);for(let y=-1;y<=10;y++)for(let x=4;x<=19;x++)if((x+y*2)%5===0&&(y<5||x<7||x>16))s(x,y,d)}
+ else if(st==='twin'){F(7,1,16,4,h);F(6,3,6,6,h);F(17,3,17,6,h);F(8,5,9,5,h);F(14,5,15,5,h);F(3,5,5,17,h);F(18,5,20,17,h);s(3,17,null);s(20,17,null);s(5,4,'#E84848');s(18,4,'#E84848');for(let y=7;y<=15;y+=3){s(4,y,d);s(19,y,d)}}
+ else if(st==='wolf'){F(7,0,16,4,h);[[8,-1],[10,-1],[12,-2],[14,-1],[16,-1]].forEach(([x,y])=>s(x,y,h));F(5,3,6,13,h);F(17,3,18,13,h);s(5,14,h);s(18,14,h);s(6,15,d);s(17,15,d);F(8,5,9,5,h);s(12,5,h);F(14,5,15,5,h);for(let y=5;y<=13;y+=3){s(6,y,d);s(17,y,d)}}
  else{F(7,1,16,4,h);F(6,3,6,6,h);F(17,3,17,6,h);s(8,5,h);s(15,5,h)}}
-function personL(M,o,pose){const P=new PL(32,52),X=4,Y=5,s=(x,y,c)=>P.set(X+x,Y+y,c),F=(a,b,c,d,col)=>P.fill(X+a,Y+b,X+c,Y+d,col);
+function personL(M0,o,pose){const W0=o||{},M={...M0,style:(HAIRS[W0.hair]||{}).st||M0.style,hair:(DYES[W0.dye]||{}).col||M0.hair,skin:W0.skin||M0.skin};const P=new PL(32,52),X=4,Y=5,s=(x,y,c)=>P.set(X+x,Y+y,c),F=(a,b,c,d,col)=>P.fill(X+a,Y+b,X+c,Y+d,col);
  const sk=M.skin,sk2=shade(sk,-.2);
  F(7,28,16,31,sk);F(7,32,10,40,sk);F(13,32,16,40,sk);F(6,41,11,43,'#202028');F(12,41,17,43,'#202028');
  F(7,15,16,27,sk);F(3,16,5,27,sk);F(18,16,20,27,sk);s(4,15,sk);s(19,15,sk);F(3,26,5,27,sk);F(18,26,20,27,sk);
@@ -1141,45 +1157,55 @@ function personL(M,o,pose){const P=new PL(32,52),X=4,Y=5,s=(x,y,c)=>P.set(X+x,Y+
  F(9,7,9,8,'#283048');F(14,7,14,8,'#283048');s(9,7,'#4A5478');s(14,7,'#4A5478');s(8,9,shade(sk,-.08));s(15,9,shade(sk,-.08));s(8,10,'#F0A0A0');s(15,10,'#F0A0A0');F(11,10,12,10,sk2);if(pose==='sing'){F(11,10,12,11,'#8A3030')}
  const W=o||{};(BOTTOMS[W.bottom]||BOTTOMS.jeans).d(F,s,sk);(TOPS[W.top]||TOPS.tee_white).d(F,s,sk);(SHOES[W.shoes]||SHOES.sneakers).d(F,s,sk);
  F(9,5,10,5,shade(M.hair,-.3));F(13,5,14,5,shade(M.hair,-.3));
- hairD(F,s,(W.acc==='cap'||W.acc==='beanie'||W.acc==='crown')&&(M.style==='spiky'||M.style==='mohawk'||M.style==='bun')?'short':M.style,M.hair);
+ hairD(F,s,(W.acc==='cap'||W.acc==='beanie'||W.acc==='crown')&&['spiky','mohawk','bun','afro','curly','wolf'].includes(M.style)?'short':M.style,M.hair);
  (ACCS[W.acc]||ACCS.none).d(F,s,sk);
  return P.outline()}
-/* 기타·베이스 몸통 (10×10), 단계마다 모양이 달라요 */
-const GSH=[
- ["..GGG.....",".GGGGGG.GG","GGGGGGGGG.","GGGkGGGG..","GbGkGGGG..","GbGkGGGG..","GGGkGGGG..","GGGGGGGGG.",".GGGGGG.GG","..GGG....."],
- ["..GGGG....",".GGGGGGGGG","GGGGPPPPG.","GGGPkPkP..","GbPPkPkP..","GbPPkPkP..","GGGPkPkP..","GGGGPPnPGG",".GGGGGGG..","..GGGG...."],
- ["GG........","GGGG......",".GGGGG....","..GGkGkGG.","..bGkGkGG.","..bGkGkGG.","..GGkGkGG.",".GGGGGn...","GGGG......","GG........"],
- ["..wwww....",".wGGGGw...","wGGLLGGww.","wGLkLkGGGw","wGbkLkLGG.","wGbkLkLGG.","wGLkLkGGGw","wGGLLGnww.",".wGGGGw...","..wwww...."],
- ["...GGGG...","..GLLLLG..",".GLfLLfLG.","GGLfLLfLGG","GLbLkLkLG.","GLbLkLkLG.","GGLfLLfLGG",".GLfLLfnG.","..GLLLLG..","...GGGG..."]];
-function guitarL(t,col,bass){const Ln=bass?19:14,G=new PL(Ln+20,22),b=t>=3?GD:SV;
- G.rows(GSH[t-1],{G:col,L:shade(col,.35),k:'#202028',b,P:t===1?'#202028':'#F8F8F0',w:'#F0E8D0',f:'#201810',n:b},2,6);
+/* 기타·베이스 몸통 모양 (10×10). 넥은 오른쪽 5·6번째 줄에 붙어요 */
+const GSH={
+ dc:["..GGG.....",".GGGGGG.GG","GGGGGGGGG.","GGGkGGGG..","GbGkGGGGGG","GbGkGGGGGG","GGGkGGGG..","GGGGGGGGG.",".GGGGGG.GG","..GGG....."],
+ strat:["..GGGG....",".GGGGGGGGG","GGGGPPPPG.","GGGPkPkP..","GbPPkPkPGG","GbPPkPkPGG","GGGPkPkP..","GGGGPPnPGG",".GGGGGGG..","..GGGG...."],
+ tele:["..GGGGGG..",".GGGGGGGG.","GGGGGGGGGG","GbkGGPPPG.","GbkGGPkPGG","GbkGGPkPGG","GGGGGPPPG.","GGGGGGnG..",".GGGGGG...","..GGGG...."],
+ jag:[".GGGG.....","GGGGGGGGG.","GSSGGGGGGG","GGGkGGkGG.","GbGkGGkGGG","GbGkGGkGGG","GGGkGGkGG.",".GGGGGSSG.","..GGGGnGGG","...GGG...."],
+ sg:["..GGG..GG.",".GGGGG.GGG","GGGGGGGGG.","GGbGkGkGG.","GGbGkGkGGG","GGbGkGkGGG","GGbGkGkGG.","GGGGGGnGG.",".GGGGG.GGG","..GGG..GG."],
+ v:["GG........","GGGG......",".GGGGG....","..GGkGkGG.","..bGkGkGGG","..bGkGkGGG","..GGkGkGG.",".GGGGGn...","GGGG......","GG........"],
+ lp:["..wwww....",".wGGGGw...","wGGLLGGww.","wGLkLkGGGw","wGbkLkLGGG","wGbkLkLGGG","wGLkLkGGGw","wGGLLGnww.",".wGGGGw...","..wwww...."],
+ hollow:["...GGGG...","..GLLLLG..",".GLfLLfLG.","GGLfLLfLGG","GLbLkLkLGG","GLbLkLkLGG","GGLfLLfLGG",".GLfLLfnG.","..GLLLLG..","...GGGG..."]};
+const SHN={dc:'더블컷',strat:'스트랫형',tele:'텔레형',jag:'오프셋',sg:'SG형',v:'V형',lp:'싱글컷',hollow:'할로우 바디'};
+function guitarL(it,bass){const Ln=bass?19:14,G=new PL(Ln+20,22),hw=it.hw?GD:SV;
+ G.rows(GSH[it.sh]||GSH.dc,{G:it.G,L:it.L||shade(it.G,.35),k:'#202028',b:hw,P:it.P||'#F8F8F0',w:'#F0E8D0',f:'#201810',n:hw,S:SV},2,6);
  for(let i=0;i<Ln;i++){const x=12+i;G.set(x,10,i%3===2?'#D8D0B0':'#5A3A20');G.set(x,11,'#B07840')}
- const hx=12+Ln,hy=9;G.fill(hx,hy,hx+3,hy+2,t>=4?col:'#3A2A20');for(let k=0;k<(bass?2:3);k++){G.set(hx+k+1,hy-1,SV)}if(bass){G.set(hx+1,hy+3,SV);G.set(hx+2,hy+3,SV)}
+ const hx=12+Ln,hy=9;G.fill(hx,hy,hx+3,hy+2,it.hs||(it.c>=1000?it.G:'#3A2A20'));for(let k=0;k<(bass?2:3);k++)G.set(hx+k+1,hy-1,hw);if(bass){G.set(hx+1,hy+3,hw);G.set(hx+2,hy+3,hw)}
  for(let x=4;x<11;x++)if(G.get(x,10)!=='#202028')G.set(x,10,'#D8D8D8');
- // 몸통과 넥을 한 덩어리로 같은 기울기(4칸에 1칸)로 기울여요
  const T=new PL(G.w,G.h);for(let y=0;y<G.h;y++)for(let x=0;x<G.w;x++){const c=G.p[y*G.w+x];if(c)T.set(x,y-Math.floor((x-6)/4),c)}
  return T.outline()}
 function hand(sk){const h=new PL(4,4);h.fill(1,1,2,2,sk);return h.outline()}
-function micL(t,col){const m=new PL(14,40),c=['#A0A0A8','#505868','#D8D8E0','#F8F8F0','#F8C838'][t-1];m.fill(6,10,6,36,'#606878');m.fill(2,37,10,37,'#606878');m.set(3,36,'#606878');m.set(9,36,'#606878');
- m.fill(5,2,7,5,'#9098A8');m.set(5,2,'#C0C8D0');m.set(7,4,'#C0C8D0');m.set(6,3,'#707888');m.fill(5,6,7,9,c);m.set(5,6,shade(c,.3));return m.outline()}
-function ampL(t){if(!t)return null;const dims=[0,[16,14],[22,20],[26,22],[28,34],[28,56]][t],[w,h]=dims,A=new PL(w+2,h+2),tol=t===3?'#D8C49C':'#2A2A30',gr=t===3?'#5A4A38':'#3A3A44';
+function micL(col){const m=new PL(14,40);m.fill(6,10,6,36,'#606878');m.fill(2,37,10,37,'#606878');m.set(3,36,'#606878');m.set(9,36,'#606878');
+ m.fill(5,2,7,5,'#9098A8');m.set(5,2,'#C0C8D0');m.set(7,4,'#C0C8D0');m.set(6,3,'#707888');m.fill(5,6,7,9,col);m.set(5,6,shade(col,.3));return m.outline()}
+function ampL(it){const v=it.v,dims=[0,[16,14],[22,20],[26,22],[28,34],[28,56]][v],[w,h]=dims,A=new PL(w+2,h+2),tol=it.tol||'#2A2A30',gr=it.gr||'#3A3A44',pan=it.pan||'#202028';
  const cab=(y0,ch)=>{A.fill(1,y0,w,y0+ch-1,tol);for(let y=y0+2;y<y0+ch-1;y++)for(let x=3;x<w-1;x++)A.set(x,y,((x+y)%3===0)?shade(gr,.18):gr);A.set(1,y0,SV);A.set(w,y0,SV);A.set(1,y0+ch-1,SV);A.set(w,y0+ch-1,SV);A.set(4,y0+ch-3,GD);A.set(5,y0+ch-3,GD)};
- if(t<=3){cab(1,h);A.fill(2,2,w-1,3,'#202028');for(let x=4;x<w-3;x+=3)A.set(x,2,'#E8E8E8');A.set(w-2,2,'#E84848');A.fill(w/2-2|0,0,w/2+1|0,0,'#202028')}
- else{A.fill(1,1,w,7,'#2A2A30');A.fill(2,3,w-1,5,'#202028');for(let x=4;x<w-3;x+=3)A.set(x,4,'#E8E8E8');A.set(w-2,4,'#E84848');A.fill(3,2,8,2,GD);
-  if(t===4)cab(9,h-8);else{cab(9,(h-8)/2);cab(9+(h-8)/2,(h-8)/2)}}
+ if(v<=3){cab(1,h);A.fill(2,2,w-1,3,pan);for(let x=4;x<w-3;x+=3)A.set(x,2,'#E8E8E8');A.set(w-2,2,'#E84848');A.fill(w/2-2|0,0,w/2+1|0,0,'#202028')}
+ else{A.fill(1,1,w,7,tol);A.fill(2,3,w-1,5,pan);for(let x=4;x<w-3;x+=3)A.set(x,4,'#E8E8E8');A.set(w-2,4,'#E84848');A.fill(3,2,8,2,GD);
+  if(v===4)cab(9,h-8);else{cab(9,(h-8)/2);cab(9+(h-8)/2,(h-8)/2)}}
  return A.outline()}
-function pedalL(col){const p=new PL(9,11);p.fill(1,1,7,9,col);p.fill(1,1,7,1,shade(col,.3));p.set(2,2,'#202028');p.set(6,2,'#202028');p.set(4,3,'#F84848');p.fill(3,6,5,8,SV);p.set(4,7,'#808088');return p.outline()}
-function drumsL(t,col,f){const K=new PL(60,38),L=shade(col,.3),D=shade(col,-.3),CY=t>=5?'#F8D860':GD;
- const piece=(fn)=>{const q=new PL(60,38);fn(q);q.outline();K.over(q,0,0)};
- piece(q=>{q.fill(7,14,7,36,'#9098A8');q.fill(5,36,9,36,'#9098A8');q.fill(2,12+(f?1:0),12,12+(f?1:0),CY);q.fill(2,14,12,14,CY)});
- piece(q=>{q.fill(52,10,52,36,'#9098A8');q.fill(50,36,54,36,'#9098A8');q.fill(45,8-(f?0:1),58,8-(f?0:1),CY);q.set(51,7-(f?0:1),shade(CY,.4))});
- if(t>=3)piece(q=>{q.fill(14,4,14,12,'#9098A8');q.fill(9,3+(f?1:0),19,3+(f?1:0),CY)});
- piece(q=>{for(let y=0;y<21;y++)for(let x=0;x<21;x++){const dx=x-10,dy=y-10,r=dx*dx+dy*dy;if(r<=110){q.set(19+x,16+y,r>72?col:'#F0E8D8')}}q.fill(29,24,29,28,col);q.fill(27,26,31,26,col);q.set(29,26,shade(col,.5));q.set(24,20,WH)});
- piece(q=>{q.fill(18,10,27,16,col);q.fill(18,10,27,10,'#F0E8D8');for(let y=12;y<=16;y+=2){q.set(18,y,SV);q.set(27,y,SV)}q.set(20,13,L)});
- piece(q=>{q.fill(32,10,41,16,col);q.fill(32,10,41,10,'#F0E8D8');for(let y=12;y<=16;y+=2){q.set(32,y,SV);q.set(41,y,SV)}q.set(34,13,L)});
- piece(q=>{q.fill(9,19,18,23,SV);q.fill(9,19,18,19,'#F8F8F0');for(let x=10;x<18;x+=2)q.set(x,21,'#808890');q.fill(11,24,11,36,'#9098A8');q.fill(16,24,16,36,'#9098A8')});
- piece(q=>{q.fill(41,18,50,31,col);q.fill(41,18,50,18,'#F0E8D8');for(let y=20;y<=30;y+=3){q.set(41,y,SV);q.set(50,y,SV)}q.fill(42,32,42,36,'#9098A8');q.fill(49,32,49,36,'#9098A8');for(let y=19;y<=31;y++)q.set(49,y,D)});
- if(t>=3)piece(q=>{for(let y=0;y<15;y++)for(let x=0;x<15;x++){const dx=x-7,dy=y-7,r=dx*dx+dy*dy;if(r<=52)q.set(0+x,23+y,r>34?col:'#F0E8D8')}});
+function pedalL(it){if(it.wah){const p=new PL(10,13);p.fill(1,1,8,11,'#202028');p.fill(2,2,7,8,'#3A3A44');for(let y=3;y<8;y+=2)p.fill(2,y,7,y,'#505868');p.fill(1,9,8,11,'#2A2A30');p.set(7,10,'#F84848');return p.outline()}
+ const p=new PL(9,11),col=it.col;p.fill(1,1,7,9,col);p.fill(1,1,7,1,shade(col,.3));p.set(2,2,'#202028');p.set(6,2,'#202028');if(it.c>=300){p.set(4,2,'#202028')}p.set(4,3,'#F84848');p.fill(3,6,5,8,SV);p.set(4,7,'#808088');return p.outline()}
+/* 드럼: 킥 하나로 시작해서 파트를 하나씩 더해요 */
+function drumsL(P,col,f){const K=new PL(66,40),L=shade(col,.3),D=shade(col,-.3),CY=GD,ST='#9098A8',HD='#F0E8D8';
+ const piece=fn=>{const q=new PL(66,40);fn(q);q.outline();K.over(q,0,0)};
+ const circ=(q,cx,cy,r,ring,head)=>{for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){const d=x*x+y*y;if(d<=r*r+r)q.set(cx+x,cy+y,d>(r-2)*(r-2)+(r-2)?ring:head)}};
+ if(P.d_gong)piece(q=>{q.fill(52,0,52,38,'#6A5040');q.fill(64,0,64,38,'#6A5040');q.fill(52,0,64,0,'#6A5040');circ(q,58,10,6,'#C89020','#E8B840');q.set(56,8,'#FFF0A0')});
+ if(P.d_kick2)piece(q=>{circ(q,23,28,10,col,HD);q.set(23,28,col)});
+ if(P.d_hihat)piece(q=>{q.fill(7,14,7,38,ST);q.fill(5,38,9,38,ST);q.fill(2,12+(f?1:0),12,12+(f?1:0),CY);q.fill(2,14,12,14,CY)});
+ if(P.d_ride)piece(q=>{q.fill(53,10,53,38,ST);q.fill(51,38,55,38,ST);q.fill(46,8-(f?0:1),60,8-(f?0:1),CY);q.set(53,7-(f?0:1),shade(CY,.4))});
+ if(P.d_crash)piece(q=>{q.fill(14,4,14,12,ST);q.fill(9,3+(f?1:0),19,3+(f?1:0),CY)});
+ if(P.d_splash)piece(q=>{q.fill(25,2,25,9,ST);q.fill(23,1+(f?0:1),28,1+(f?0:1),CY)});
+ if(P.d_china)piece(q=>{q.fill(41,2,41,9,ST);q.fill(36,2-(f?1:0),46,2-(f?1:0),'#D0A030');q.set(36,1-(f?1:0),'#D0A030');q.set(46,1-(f?1:0),'#D0A030')});
+ piece(q=>{circ(q,30,27,10,col,HD);q.fill(30,24,30,30,col);q.fill(27,27,33,27,col);q.set(30,27,shade(col,.5));q.set(25,21,'#FFFFFF')});
+ if(P.d_tom1)piece(q=>{q.fill(19,10,28,16,col);q.fill(19,10,28,10,HD);for(let y=12;y<=16;y+=2){q.set(19,y,SV);q.set(28,y,SV)}q.set(21,13,L)});
+ if(P.d_tom2)piece(q=>{q.fill(33,10,42,16,col);q.fill(33,10,42,10,HD);for(let y=12;y<=16;y+=2){q.set(33,y,SV);q.set(42,y,SV)}q.set(35,13,L)});
+ if(P.d_cowbell)piece(q=>{q.fill(29,7,31,10,'#A8A8B0');q.set(30,8,'#D0D0D8')});
+ if(P.d_snare)piece(q=>{q.fill(9,19,18,23,SV);q.fill(9,19,18,19,'#F8F8F0');for(let x=10;x<18;x+=2)q.set(x,21,'#808890');q.fill(11,24,11,38,ST);q.fill(16,24,16,38,ST)});
+ if(P.d_floor)piece(q=>{q.fill(42,18,51,32,col);q.fill(42,18,51,18,HD);for(let y=20;y<=31;y+=3){q.set(42,y,SV);q.set(51,y,SV)}q.fill(43,33,43,38,ST);q.fill(50,33,50,38,ST);for(let y=19;y<=32;y++)q.set(50,y,D)});
  return K}
 function keysL(t,col){const w=t<=1?26:38,K=new PL(w+2,30);
  const deck=(y)=>{const q=new PL(w+2,30);q.fill(1,y,w,y+2,col);q.fill(1,y+3,w,y+6,'#F8F8F0');for(let i=0;i*3<w;i++){q.set(1+i*3+2,y+5,'#C8C8C0');q.set(1+i*3+2,y+6,'#C8C8C0');const k=i%7;if(k!==2&&k!==6&&1+i*3+3<w){q.fill(1+i*3+2,y+3,1+i*3+3,y+4,'#202028')}}
@@ -1187,24 +1213,60 @@ function keysL(t,col){const w=t<=1?26:38,K=new PL(w+2,30);
   q.outline();K.over(q,0,0)};
  const st=new PL(w+2,30);st.fill(4,18,4,29,'#606878');st.fill(w-3,18,w-3,29,'#606878');st.fill(4,22,w-3,22,'#606878');st.outline();K.over(st,0,0);
  if(t>=4)deck(6);deck(12);return K}
-
-/* 밴드 데이터 */
+/* 밴드 데이터: 멤버(정체성은 헤어·옷으로 꾸며요), 장비 모델 목록, 공연장, 페스티벌 */
 const MEM=[
- {k:'vocal',n:'보컬',hire:0,o:{top:'tee_red',bottom:'jeans',shoes:'sneakers',acc:'none'},style:'spiky',hair:'#F8C838',skin:'#F8C8A0',shirt:'#E84848',pants:'#3A4A70',ins:['노래방 마이크','다이내믹 마이크','무선 마이크','스튜디오 콘덴서 마이크','황금 마이크'],col:['#A0A0A8','#505868','#D8D8E0','#F8F8F0','#F8C838']},
- {k:'guitar',n:'기타',hire:40,o:{top:'band_tee',bottom:'black_jeans',shoes:'black_sneakers',acc:'sunglasses'},style:'long',hair:'#4A2A1A',skin:'#F0C090',shirt:'#505868',pants:'#283048',ins:['중고 일렉 기타','입문용 일렉 기타','하이게인 기타','커스텀 숍 기타','빈티지 명기 기타'],col:['#A06030','#E84848','#F07830','#F8F8F0','#F8C838']},
- {k:'bass',n:'베이스',hire:80,o:{top:'tank',bottom:'black_jeans',shoes:'sneakers',acc:'none'},style:'mohawk',hair:'#58B058',skin:'#E8A878',shirt:'#4878E8',pants:'#283048',ins:['중고 베이스','입문용 베이스','액티브 베이스','5현 커스텀 베이스','빈티지 명기 베이스'],col:['#7A5A40','#3858B8','#58B058','#F0F0E8','#C8A040']},
- {k:'drum',n:'드럼',hire:150,o:{top:'tee_white',bottom:'shorts',shoes:'sneakers',acc:'cap'},style:'short',hair:'#2A1A10',cap:'#F8C838',skin:'#C88858',shirt:'#F8F8F0',pants:'#3A4A70',ins:['연습용 드럼','입문용 드럼 세트','투베이스 세트','메이플 커스텀 세트','빈티지 명기 세트'],col:['#8A6A50','#C83838','#283878','#F8F8F0','#C8A040']},
- {k:'keys',n:'키보드',hire:250,o:{top:'tee_white',bottom:'jeans',shoes:'black_sneakers',acc:'none'},style:'bun',hair:'#E070B0',skin:'#F8D0B0',shirt:'#9858C8',pants:'#283048',ins:['미니 키보드','스테이지 피아노','신시사이저','2단 신스 셋업','빈티지 오르간'],col:['#505868','#C83838','#283048','#3A3A44','#8A5A2A']}];
-const UPC=[0,50,120,250,500]; // 악기 2~5단계 값
-const GEAR={
- amp:{n:'앰프',lv:['없음','연습용 미니 앰프','콤보 앰프','진공관 콤보 앰프','하프 스택','풀 스택'],c:[0,30,80,180,350,600]},
- pa:{n:'PA 스피커',lv:['없음','작은 스피커','PA 스피커','라인 어레이','초대형 PA'],c:[0,60,150,300,550]},
- light:{n:'조명',lv:['없음','작업등','컬러 조명','무빙 라이트','레이저 쇼'],c:[0,40,100,220,450]}};
-const PED=[['tuner','튜너',15,'#58A8F0'],['od','오버드라이브',40,'#F8C838'],['dist','디스토션',60,'#F07830'],['chorus','코러스',80,'#58C8E8'],['delay','딜레이',100,'#F8F8F0'],['reverb','리버브',120,'#9858C8'],['wah','와우',150,'#505868']];
-const VEN={lv:['차고','합주실','동네 클럽','공연장','록 페스티벌','스타디움'],c:[0,80,250,600,1100,2000],need:[0,10,40,100,200,400]};
-const RANK=[[0,'무명 밴드'],[100,'동네 밴드'],[500,'인디 신예'],[2000,'클럽 헤드라이너'],[8000,'페스티벌 단골'],[30000,'국민 밴드'],[100000,'월드 스타']];
-
-/* 무대 그림 (192×108 칸) */
+ {k:'vocal',n:'보컬',hire:0,style:'spiky',hair:'#F8C838',skin:'#F8C8A0',o:{top:'tee_red',bottom:'jeans',shoes:'sneakers',acc:'none'}},
+ {k:'guitar',n:'기타',hire:60,style:'long',hair:'#4A2A1A',skin:'#F0C090',o:{top:'band_tee',bottom:'black_jeans',shoes:'black_sneakers',acc:'sunglasses'}},
+ {k:'bass',n:'베이스',hire:150,style:'mohawk',hair:'#58B058',skin:'#E8A878',o:{top:'tank',bottom:'black_jeans',shoes:'sneakers',acc:'none'}},
+ {k:'drum',n:'드럼',hire:300,style:'short',hair:'#2A1A10',skin:'#C88858',o:{top:'tee_white',bottom:'shorts',shoes:'sneakers',acc:'cap'}},
+ {k:'keys',n:'키보드',hire:500,style:'bun',hair:'#E070B0',skin:'#F8D0B0',o:{top:'tee_white',bottom:'jeans',shoes:'black_sneakers',acc:'none'}}];
+MEM.forEach(M=>{M.o.hair='h_'+M.style;M.o.dye='c_nat'});
+const SKINS=['#FCE0C8','#F8C8A0','#F0C090','#E8A878','#C88858','#8A5A3A','#5A3A28'];
+const GL=[ // [id, 슬롯, 이름, 값, 그림 정보]
+ ['mic_karaoke','vocal','노래방 마이크',0,{col:'#A0A0A8'}],['mic_sm58','vocal','슈어 SM58',120,{col:'#505868'}],['mic_e935','vocal','젠하이저 e935',300,{col:'#202028'}],
+ ['mic_beta58','vocal','슈어 베타 58A',450,{col:'#4868B8'}],['mic_wl','vocal','슈어 무선 마이크',1000,{col:'#D8D8E0'}],['mic_kms','vocal','노이만 KMS 105',1800,{col:'#B8B8C0'}],['mic_gold','vocal','황금 트로피 마이크',4000,{col:'#F8C838'}],
+ ['g_start','guitar','중고 연습용 기타',0,{sh:'dc',G:'#A06030',P:'#202028'}],['g_squier','guitar','스콰이어 스트랫',150,{sh:'strat',G:'#3858B8'}],['g_pacifica','guitar','야마하 퍼시피카',200,{sh:'strat',G:'#E8E8E0',P:'#202028'}],
+ ['g_epilp','guitar','에피폰 레스폴 스페셜',250,{sh:'lp',G:'#C83030'}],['g_episg','guitar','에피폰 SG',300,{sh:'sg',G:'#8A2020'}],['g_tele','guitar','펜더 텔레캐스터',700,{sh:'tele',G:'#E8C878',P:'#202028'}],
+ ['g_strat','guitar','펜더 스트라토캐스터',800,{sh:'strat',G:'#C85020'}],['g_jaguar','guitar','펜더 재규어',900,{sh:'jag',G:'#88C8D8'}],['g_jazzm','guitar','펜더 재즈마스터',950,{sh:'jag',G:'#E8E0C8'}],
+ ['g_sg','guitar','깁슨 SG 스탠다드',1300,{sh:'sg',G:'#7A1418',hw:1}],['g_v','guitar','깁슨 플라잉 V',1500,{sh:'v',G:'#F0F0E8'}],['g_lp','guitar','깁슨 레스폴 스탠다드',2000,{sh:'lp',G:'#D88020',L:'#F8C860',hw:1}],
+ ['g_335','guitar','깁슨 ES-335',2200,{sh:'hollow',G:'#A02818',L:'#E05030'}],['g_rick','guitar','리켄배커 360',2400,{sh:'hollow',G:'#D83020',L:'#F0E8D8'}],['g_falcon','guitar','그레치 화이트 팔콘',3000,{sh:'hollow',G:'#F0ECE0',L:'#FFFFFF',hw:1}],
+ ['g_lpc','guitar','깁슨 레스폴 커스텀',3500,{sh:'lp',G:'#16161C',L:'#2A2A34',hw:1}],
+ ['b_start','bass','중고 연습용 베이스',0,{sh:'dc',G:'#7A5A40',P:'#202028'}],['b_squier','bass','스콰이어 재즈 베이스',180,{sh:'jag',G:'#202028'}],['b_bb','bass','야마하 BB',260,{sh:'dc',G:'#3858B8',P:'#202028'}],
+ ['b_pbass','bass','펜더 프레시전 베이스',800,{sh:'strat',G:'#C83838'}],['b_jbass','bass','펜더 재즈 베이스',900,{sh:'jag',G:'#E8A040'}],['b_ray','bass','뮤직맨 스팅레이',1300,{sh:'strat',G:'#58B058'}],
+ ['b_tbird','bass','깁슨 썬더버드',1600,{sh:'v',G:'#202028',hw:1}],['b_rick','bass','리켄배커 4003',2200,{sh:'hollow',G:'#16161C',L:'#2A2A34'}],
+ ['k_mini','keys','미니 키보드',0,{t:1,col:'#505868'}],['k_psr','keys','야마하 PSR',200,{t:2,col:'#3A3A44'}],['k_juno','keys','롤랜드 주노-DS',600,{t:3,col:'#202028'}],['k_logue','keys','코르그 미니로그',800,{t:3,col:'#B8B8C0'}],
+ ['k_nord','keys','노드 일렉트로',1600,{t:2,col:'#C83838'}],['k_moog','keys','무그 서브 37',2000,{t:3,col:'#2A2A30'}],['k_stack','keys','노드+무그 2단 셋업',2800,{t:4,col:'#C83838'}],['k_b3','keys','해먼드 B-3 오르간',3500,{t:5,col:'#8A5A2A'}],
+ ['kit_prac','kit','연습용 드럼 쉘',0,{col:'#8A6A50'}],['kit_ysc','kit','야마하 스테이지 커스텀',400,{col:'#3858B8'}],['kit_pearl','kit','펄 익스포트',700,{col:'#E8E8E0'}],
+ ['kit_tama','kit','타마 스타클래식',1400,{col:'#283878'}],['kit_ludwig','kit','루딕 클래식 메이플',2000,{col:'#C8A040'}],['kit_dw','kit','DW 컬렉터스',3200,{col:'#8A2028'}],
+ ['d_snare','part','스네어 드럼',60],['d_hihat','part','하이햇 심벌',90],['d_cowbell','part','카우벨',80],['d_crash','part','크래시 심벌',120],['d_tom1','part','하이 탐',150],['d_floor','part','플로어 탐',180],
+ ['d_splash','part','스플래시 심벌',200],['d_ride','part','라이드 심벌',220],['d_tom2','part','미드 탐',260],['d_china','part','차이나 심벌',300],['d_kick2','part','두 번째 킥 (투베이스)',500],['d_gong','part','공 (징)',800],
+ ['a_mini','amp','연습용 10W 미니 앰프',40,{v:1}],['a_frontman','amp','펜더 프론트맨',100,{v:2}],['a_katana','amp','보스 카타나',200,{v:2,pan:'#C83838'}],['a_ac30','amp','복스 AC30',600,{v:3,gr:'#8A6A48'}],
+ ['a_twin','amp','펜더 트윈 리버브',800,{v:3,tol:'#202028',gr:'#B8B8C0'}],['a_orange','amp','오렌지 록커버브',1100,{v:3,tol:'#F07830',gr:'#C8B490'}],['a_jcm','amp','마샬 JCM800 하프 스택',1600,{v:4}],
+ ['a_mesa','amp','메사 부기 듀얼 렉티파이어',2200,{v:4,pan:'#B8B8C0'}],['a_stack','amp','마샬 풀 스택',3000,{v:5}],
+ ['ba_mini','bamp','연습용 베이스 앰프',40,{v:1}],['ba_rumble','bamp','펜더 럼블',250,{v:2}],['ba_mark','bamp','마크베이스 콤보',700,{v:3,gr:'#C8C8C0'}],['ba_svt','bamp','앰펙 SVT 클래식 8x10',2000,{v:5}],
+ ['p_tu3','ped','보스 TU-3 튜너',30,{col:'#58A060'}],['p_sd1','ped','보스 SD-1 오버드라이브',60,{col:'#F8D838'}],['p_ds1','ped','보스 DS-1 디스토션',70,{col:'#F07830'}],['p_comp','ped','MXR 다이나 컴프',90,{col:'#E84848'}],
+ ['p_phase','ped','MXR 페이즈 90',100,{col:'#F08820'}],['p_rat','ped','프로코 RAT 디스토션',110,{col:'#202028'}],['p_ts9','ped','아이바네즈 튜브 스크리머',120,{col:'#48A858'}],['p_wah','ped','던롭 크라이베이비 와우',120,{col:'#202028',wah:1}],
+ ['p_muff','ped','EHX 빅 머프 퍼즈',130,{col:'#C8C8D0'}],['p_ce2','ped','보스 CE-2W 코러스',150,{col:'#58A8F0'}],['p_rc1','ped','보스 RC-1 루퍼',150,{col:'#E8E8E0'}],['p_dd8','ped','보스 DD-8 딜레이',160,{col:'#F0F0E8'}],
+ ['p_rv6','ped','보스 RV-6 리버브',160,{col:'#2858A8'}],['p_pog','ped','EHX POG 옥타버',300,{col:'#B8B8C0'}],['p_timeline','ped','스트라이먼 타임라인 딜레이',450,{col:'#3A6AB8'}],['p_bigsky','ped','스트라이먼 빅스카이 리버브',450,{col:'#E8E8F0'}]];
+const GI={};GL.forEach(([id,sl,n,c,o])=>GI[id]={id,sl,n,c,...(o||{})});
+const SLOTS={vocal:'마이크',guitar:'기타',bass:'베이스',keys:'키보드',kit:'드럼 쉘',part:'드럼 파트',amp:'기타 앰프',bamp:'베이스 앰프',ped:'페달'};
+const PA_LV=[['없음',0],['모니터 스피커',60],['파워드 PA',150],['2웨이 PA',350],['PA + 서브우퍼',700],['라인 어레이',1500],['스타디움 PA',3000]],PA_V=[0,1,2,2,3,3,4];
+const LT_LV=[['없음',0],['작업등',40],['파 라이트',100],['컬러 LED',250],['무빙 헤드',600],['레이저 쇼',1200],['불꽃 특수효과',2500]],LT_V=[0,1,2,3,3,4,4];
+const VENS=[['차고',0,0,0],['지하 합주실',80,10,1],['동네 라이브 클럽',250,40,2],['홍대 라이브홀',600,100,2],['콘서트홀',1200,200,3],['아레나',2500,400,3],['스타디움',5000,800,5]]; // 이름, 값, 필요 파워, 배경
+const FESTS=[ // id, 이름, 지역, 필요 팬, 필요 파워, 출연비, 무대 배경, 팔찌 색
+ ['zandari','잔다리 페스타','서울 · 마포',500,30,100,'club',['#F8C838','#283048'],'ZANDARI'],
+ ['greenplugged','그린플러그드 서울','서울 · 난지',1500,60,150,'field',['#58B058','#F8F8F0'],'GREEN PLUGGED'],
+ ['busan','부산국제록페스티벌','부산 · 삼락',3000,100,250,'field',['#4878E8','#F8C838'],'BUSAN ROCK'],
+ ['pentaport','인천 펜타포트 록 페스티벌','인천 · 송도',6000,150,350,'mud',['#E84848','#283048'],'PENTAPORT'],
+ ['dmz','DMZ 피스트레인','강원 · 철원',10000,220,450,'mount',['#88C070','#4A3424'],'PEACE TRAIN'],
+ ['summersonic','서머소닉','일본 · 도쿄',15000,300,600,'city',['#F8E048','#E84848'],'SUMMER SONIC'],
+ ['fujirock','후지 록 페스티벌','일본 · 나에바',25000,400,800,'mount',['#283878','#F8F8F0'],'FUJI ROCK'],
+ ['lolla','롤라팔루자','미국 · 시카고',40000,550,1000,'city',['#E070B0','#58C8E8'],'LOLLAPALOOZA'],
+ ['reading','레딩 페스티벌','영국 · 레딩',60000,700,1200,'field',['#202028','#E84848'],'READING'],
+ ['wacken','바켄 오픈 에어','독일 · 바켄',90000,850,1500,'metal',['#202028','#C8C8D0'],'WACKEN'],
+ ['coachella','코첼라','미국 · 인디오',130000,1000,1800,'desert',['#F898B8','#F8C838'],'COACHELLA'],
+ ['glasto','글래스톤베리','영국 · 필튼',200000,1200,2500,'pyramid',['#58B058','#9858C8'],'GLASTONBURY']];
+const RANK=[[0,'무명 밴드'],[300,'동네 밴드'],[1500,'인디 신예'],[6000,'클럽 헤드라이너'],[25000,'페스티벌 단골'],[90000,'국민 밴드'],[200000,'월드 스타']];
 const W=192,H=108,FL=80;
 function venueBG(v,f){let s='';
  if(v===0){s+=R(0,0,W,FL,'#6A7488');for(let y=6;y<FL;y+=6)s+=R(0,y,W,1,'#5C6578');s+=R(60,8,72,FL-8,OL)+R(62,10,68,FL-10,'#8A93A6');for(let y=16;y<FL;y+=8)s+=R(62,y,68,1,'#6A7488');s+=R(8,20,20,14,OL)+R(9,21,18,12,'#9AC8F0')+R(18,21,1,12,OL)+R(9,27,18,1,OL);s+=R(0,FL,W,H-FL,'#9A9A9A');for(let x=0;x<W;x+=24)s+=R(x,FL,1,H-FL,'#8A8A8A')}
@@ -1239,88 +1301,154 @@ function crowd(n,f){if(!n)return '';let s='';const sk=['#F8C8A0','#E8A878','#C88
  P.forEach(([row,x,i])=>{const y=H-20+row*5,j=((i+(f?1:0))%3===0)?-2:0,up=i%4===0&&f,c=sk[i%4];
   s+=R(x,y+j,7,14,OL)+R(x+1,y+1+j,5,4,c)+R(x+1,y+j+1,5,1,hr[i%6])+R(x+1,y+6+j,5,8,sh[i%7]);
   if(up)s+=R(x-1,y-4+j,2,6,OL)+R(x-1,y-4+j,1,5,c)+R(x+6,y-4+j,2,6,OL)+R(x+7,y-4+j,1,5,c)});return s}
+/* 페스티벌 무대 배경 */
+function festBG(F,f){const ty=F[6];let s='';
+ if(ty==='club')return venueBG(2,f)+banner(F,f);
+ const sky={field:['#F8A060','#F08860','#D87070','#A86080','#785890'],mud:['#8890A0','#7A8292','#6C7484','#5E6676','#505868'],mount:['#78B8F0','#88C0F0','#98C8F0','#A8D0F0','#B8D8F0'],
+  city:['#F0A070','#D88070','#A86880','#785880','#504868'],desert:['#F8B088','#F898A0','#E888B0','#B878B0','#8868A8'],pyramid:['#283878','#304088','#3A4A98','#4858A8','#5868B0'],metal:['#100810','#180C14','#20101A','#281420','#301828']}[ty];
+ sky.forEach((c,i)=>s+=R(0,i*10,W,10,c));s+=R(0,50,W,FL-50,sky[4]);
+ if(ty==='field')s+=R(0,52,W,FL-52,'#6AA858')+R(0,50,60,4,'#78B868')+R(130,48,62,6,'#78B868')+R(150,20,10,10,'#F8E080');
+ if(ty==='mud'){s+=R(0,54,W,FL-54,'#7A6848');for(let i=0;i<30;i++){const x=(i*29+(f?7:0))%W,y=(i*17+(f?5:0))%54;s+=R(x,y,1,3,'#C8D8F0')}}
+ if(ty==='mount'){s+=R(0,56,W,FL-56,'#4A8A48');[[0,30,70],[50,22,90],[120,28,80]].forEach(([x,top,w])=>{for(let y=top;y<56;y++){const hw=(y-top)*w/(56-top)/2|0;s+=R(x+w/2-hw|0,y,hw*2,1,y<top+5?'#F0F0F8':'#386838')}});for(let x=4;x<W;x+=11)s+=R(x,50,3,8,'#2A5A2A')}
+ if(ty==='city'){s+=R(0,56,W,FL-56,'#3A3A4A');for(let x=0;x<W;x+=9){const hh=18+((x*13)%22);s+=R(x,56-hh,8,hh,'#2A2838');for(let y=58-hh;y<54;y+=4)if((x+y)%3)s+=R(x+2,y,1,1,'#F8E080')}}
+ if(ty==='desert'){s+=R(0,56,W,FL-56,'#D8B080');for(let y=38;y<56;y++){const k=(y-38)*3;s+=R(0,y,40+k,1,'#8868A8');s+=R(W-30-k,y,30+k,1,'#8868A8')}
+  const cx=160,cy=26;for(let a=0;a<16;a++){const t=a*Math.PI/8+(f?.2:0);s+=R(cx+Math.round(16*Math.cos(t)),cy+Math.round(16*Math.sin(t)),2,2,a%2?'#F8E048':'#F878B8')}s+=R(cx,cy,1,30,'#584070');
+  [[14,30],[40,34],[176,32]].forEach(([x,y])=>{s+=R(x,y,2,56-y,'#5A3A28');s+=R(x-5,y-1,12,2,'#2A6A3A')+R(x-3,y-3,8,2,'#2A6A3A')+R(x-6,y+1,3,2,'#2A6A3A')+R(x+5,y+1,3,2,'#2A6A3A')})}
+ if(ty==='pyramid'){for(let i=0;i<30;i++)s+=R((i*53)%W,(i*23)%40,1,1,'#F8F8F0');s+=R(0,56,W,FL-56,'#3A5A38');
+  for(let y=4;y<FL;y++){const hw=(y-4)*1.05|0;s+=R(96-hw,y,1,1,'#B8B8C8');s+=R(96+hw,y,1,1,'#B8B8C8');if(y%10===0)s+=R(96-hw,y,hw*2,1,'#8888A0')}s+=R(94,0,5,6,'#E84848')}
+ if(ty==='metal'){s+=R(0,56,W,FL-56,'#1A1418');for(let x=0;x<W;x+=3){const hh=40+((x*7)%9);s+=R(x,hh,3,56-hh,'#0A0608')}}
+ if(ty!=='pyramid')s+=R(10,4,W-20,6,'#283048')+R(12,10,3,FL-10,'#505868')+R(W-15,10,3,FL-10,'#505868');
+ s+=R(0,FL,W,H-FL,ty==='mud'?'#5A4A30':ty==='desert'?'#B89060':'#2A2438')+R(0,FL-2,W,5,'#3A3A44');
+ if(ty==='metal')for(const x of [4,180])for(let i=0;i<4;i++)s+=R(x+i*2,FL-8-((i+(f?1:0))%2)*4,2,8,i%2?'#F8C838':'#E84848');
+ return s+banner(F,f)}
+function banner(F,f){const w=Math.min(120,F[8].length*5+12),x=(W-w)/2|0;return R(x,2,w,11,OL)+R(x+1,3,w-2,9,F[7][0])+'<text x="'+(W/2)+'" y="10" text-anchor="middle" style="font:bold 6.5px Galmuri11,sans-serif;fill:'+F[7][1]+'">'+esc(F[8])+'</text>'}
+function pyro(f){let s='';for(const x of [4,182])for(let i=0;i<3;i++){const h=f?10+i*3:6+i*2;s+=R(x+i*2,FL-2-h,2,h,['#F8E048','#F8A030','#E84848'][i])}return s}
+/* 아티스트 팔찌 */
+function wristSVG(F,got){const [a,b]=got?F[7]:['#C8C8C0','#A8A8A0'];let s=R(0,6,64,14,OL)+R(1,7,62,12,a);for(let x=1;x<63;x+=4)s+=R(x,7,2,12,b);s+=R(1,12,62,2,shade(a,-.2));
+ s+=R(22,2,20,22,OL)+R(23,3,18,20,got?'#F8F8F0':'#E0E0D8')+R(25,5,14,4,got?a:'#B8B8B0')+R(25,11,14,1,'#B8B8C0')+R(25,14,10,1,'#B8B8C0')+R(25,17,12,1,'#B8B8C0');
+ if(got)s+=R(36,17,3,3,'#E84848')+R(26,6,2,2,'#FFFFFF');else s+=R(30,10,4,6,'#8890A0')+R(31,8,2,2,'#8890A0');
+ return '<svg viewBox="0 0 64 26" shape-rendering="crispEdges" width="128" height="52">'+s+'</svg>'}
 function outfitOf(B,M){const e=(B.w&&B.w.eq&&B.w.eq[M.k])||{};return{...M.o,...e}}
-function bandSVG(B,fans,f){const m=k=>(B.m&&B.m[k])|0,v=Math.min(5,B.venue|0);
- let s=venueBG(v,f)+lights(B.light|0,f)+pa(B.pa|0);
+const eqOf=(B,sl)=>GI[B.eq[sl]]||null;
+function bandSVG(B,fans,f){const m=k=>!!(B.m&&B.m[k]);const at=B.at||'v:'+(B.ven|0);let s;
+ if(at[0]==='f'){const F=FESTS.find(x=>x[0]===at.slice(2));s=F?festBG(F,f):venueBG(0,f)}else s=venueBG(VENS[Math.min(+at.slice(2)||0,VENS.length-1)][3],f);
+ s+=lights(LT_V[B.light|0],f)+pa(PA_V[B.pa|0]);if((B.light|0)>=6)s+=pyro(f);
  const sign=(x,y,txt)=>R(x-3,y,36,10,OL)+R(x-2,y+1,34,8,'#FFF8E8')+'<text x="'+(x+15)+'" y="'+(y+7.4)+'" text-anchor="middle" style="font:5.5px Galmuri11,sans-serif;fill:'+OL+'">'+txt+'</text>';
  const [V,G,Ba,D,K]=MEM,RS=FL-14;
- // 단 (드럼·키보드)
  s+=R(20,RS,152,14,OL)+R(21,RS+1,150,13,'#505868')+R(21,RS+1,150,1,'#7880A0');
- // 앰프 (맨 뒤)
- const at=B.amp|0;if(at){const a=ampL(at);if(m('guitar'))s+=a.svg(4,RS-a.h+1);if(m('bass'))s+=a.svg(W-4-a.w,RS-a.h+1)}
- // 키보드 (뒤 왼쪽)
- if(m('keys')){s+=personL(K,outfitOf(B,K),'').svg(36,RS-48+(f?1:0))+keysL(m('keys'),K.col[m('keys')-1]).svg(30,RS-28)}else s+=sign(36,RS-40,'건반 구함');
- // 드럼 (뒤 가운데)
+ const ga=eqOf(B,'amp'),bas=eqOf(B,'bamp');if(ga&&m('guitar')){const a=ampL(ga);s+=a.svg(4,RS-a.h+1)}if(bas&&m('bass')){const a=ampL(bas);s+=a.svg(W-4-a.w,RS-a.h+1)}
+ if(m('keys')){const k=eqOf(B,'keys')||GI.k_mini;s+=personL(K,outfitOf(B,K),'').svg(36,RS-48+(f?1:0))+keysL(k.t,k.col).svg(30,RS-28)}else s+=sign(36,RS-40,'건반 구함');
  if(m('drum')){const P=personL(D,outfitOf(B,D),''),A=new PL(40,52);A.over(P,4,0);const st='#E8D0A0';
   if(f){A.fill(6,24,7,24,st);A.fill(4,22,5,23,st);A.fill(32,28,33,28,st);A.fill(34,27,35,27,st)}else{A.fill(5,28,6,28,st);A.fill(3,27,4,27,st);A.fill(31,24,32,24,st);A.fill(33,22,34,23,st)}
-  s+=A.svg(106,RS-58)+drumsL(m('drum'),D.col[m('drum')-1],f).svg(96,RS-37)}
+  const kit=eqOf(B,'kit')||GI.kit_prac;s+=A.svg(106,RS-58)+drumsL(B.own,kit.col,f).svg(93,RS-39)}
  else s+=sign(111,RS-46,'드럼 구함');
- // 기타 (앞 왼쪽)
- if(m('guitar')){const t=m('guitar'),A=new PL(52,56);A.over(personL(G,outfitOf(B,G),''),0,0);A.over(guitarL(t,G.col[t-1]),5,20);A.over(hand(G.skin),9,28+(f?1:0));
-  s+=A.svg(12,FL-48+(f?1:0))+pedalsH(B.ped||{},14,FL+6)}else s+=sign(14,FL-30,'기타 구함');
- // 베이스 (앞 오른쪽, 왼쪽을 봐요)
- if(m('bass')){const t=m('bass'),A=new PL(56,56);A.over(personL(Ba,outfitOf(B,Ba),''),0,0);A.over(guitarL(t,Ba.col[t-1],1),5,20);A.over(hand(Ba.skin),9,28+(f?0:1));
+ if(m('guitar')){const A=new PL(52,56);A.over(personL(G,outfitOf(B,G),''),0,0);A.over(guitarL(eqOf(B,'guitar')||GI.g_start),5,20);A.over(hand(outfitOf(B,G).skin||G.skin),9,28+(f?1:0));
+  s+=A.svg(12,FL-48+(f?1:0));let i=0;GL.forEach(g=>{if(g[1]==='ped'&&B.own[g[0]]&&i<9){const p=pedalL(GI[g[0]]);s+=p.svg(10+i*8,FL+8-p.h);i++}})}else s+=sign(14,FL-30,'기타 구함');
+ if(m('bass')){const A=new PL(56,56);A.over(personL(Ba,outfitOf(B,Ba),''),0,0);A.over(guitarL(eqOf(B,'bass')||GI.b_start,1),5,20);A.over(hand(outfitOf(B,Ba).skin||Ba.skin),9,28+(f?0:1));
   s+=A.flip().svg(126,FL-48+(f?0:1))}else s+=sign(148,FL-30,'베이스 구함');
- // 보컬 (앞 가운데)
- s+=personL(V,outfitOf(B,V),f?'sing':'').svg(70,FL-48+(f?1:0))+micL(m('vocal')||1).svg(86,FL-36);
- return s+crowd(Math.min(45,Math.round(Math.sqrt(fans)/3)),f)}
-function pedalsH(own,x,y){let s='',i=0;PED.forEach(p=>{if(own[p[0]]){s+=pedalL(p[3]).svg(x+i*7,y-10);i++}});return s}
+ s+=personL(V,outfitOf(B,V),f?'sing':'').svg(70,FL-48+(f?1:0))+micL((eqOf(B,'vocal')||GI.mic_karaoke).col).svg(86,FL-36);
+ return s+crowd(Math.min(45,Math.round(Math.sqrt(fans)/4)),f)}
 function memberPreview(B,M,eq){return personL(M,eq||outfitOf(B,M),'').svg(0,0)}
-
-/* ---------- 록밴드 키우기: 기록으로 코인을 모아 멤버를 고용하고 악기·장비를 바꿔요 ---------- */
+/* ---------- 록밴드 키우기: 기록으로 코인을 모아 멤버를 고용하고, 실제 모델 장비를 모으고, 페스티벌 팔찌를 수집해요 ---------- */
 function dayCoin(d){const g=+settings.waterGoal||2000,s=d.sets.length,w=water(d);
  return{set:s*2,work:s?10:0,run:Math.min(100,Math.floor(dayKm(d)*5)),water:Math.min(10,Math.floor(Math.min(w,g)/250))+(w>=g?5:0),meal:Math.min(6,d.meals.length)*2,body:d.body&&d.body.weight?5:0}}
 const sumC=o=>o.set+o.work+o.run+o.water+o.meal+o.body;
 const coinEarned=()=>Object.values(days).reduce((a,d)=>a+sumC(dayCoin(d)),0);
-const bandOf=()=>{const B=JSON.parse(JSON.stringify(settings.band||{}));B.m=B.m||{};if(!B.m.vocal)B.m.vocal=1;B.ped=B.ped||{};B.w=B.w||{};B.w.own=B.w.own||{};B.w.eq=B.w.eq||{};return B};
 const wItem=id=>{for(const k in WARD)if(WARD[k][id])return[k,WARD[k][id]];return[]};
-function bandCost(B,noVenue){let c=0;MEM.forEach(M=>{const l=B.m[M.k]|0;if(l>=1)c+=M.hire;for(let t=2;t<=l;t++)c+=UPC[t-1]});
- for(const k in GEAR)for(let t=1;t<=(B[k]|0);t++)c+=GEAR[k].c[t];PED.forEach(p=>{if(B.ped[p[0]])c+=p[2]});
- if(!noVenue){for(let t=1;t<=(B.venue|0);t++)c+=VEN.c[t];for(const id in B.w.own){const it=wItem(id)[1];if(it)c+=it.c}}return c}
+const OLDC={hire:{vocal:0,guitar:40,bass:80,drum:150,keys:250},up:[0,50,120,250,500],amp:[0,30,80,180,350,600],pa:[0,60,150,300,550],light:[0,40,100,220,450],venue:[0,80,250,600,1100,2000],ped:{tuner:15,od:40,dist:60,chorus:80,delay:100,reverb:120,wah:150}};
+const PEDMAP={tuner:'p_tu3',od:'p_sd1',dist:'p_ds1',chorus:'p_ce2',delay:'p_dd8',reverb:'p_rv6',wah:'p_wah'};
+function bandCost(B,gearOnly,noW){let c=0;MEM.forEach(M=>{if(B.m[M.k])c+=M.hire});for(const id in B.own)if(GI[id])c+=GI[id].c;
+ for(let t=1;t<=(B.pa|0);t++)c+=PA_LV[t][1];for(let t=1;t<=(B.light|0);t++)c+=LT_LV[t][1];if(gearOnly)return c;
+ for(let t=1;t<=(B.ven|0);t++)c+=VENS[t][1];FESTS.forEach(F=>{if(B.fest[F[0]])c+=F[5]});
+ if(!noW)for(const id in B.w.own){const it=wItem(id)[1];if(it)c+=it.c}return c-(B.adj|0)}
+function bandOf(){let B=JSON.parse(JSON.stringify(settings.band||{}));
+ if(B.v!==3){const o=B;B={v:3,m:{vocal:1},own:{},eq:{},pa:0,light:0,ven:0,fest:{},at:'',w:o.w||{},name:o.name||''};let old=0;const om=o.m||{}; // 예전 단계식 밴드에서 옮겨요: 멤버·페달은 그대로, 나머지는 코인으로 돌려받아요
+  for(const k in om){const l=om[k]|0;if(l>=1){B.m[k]=1;old+=OLDC.hire[k]||0;for(let t=2;t<=l;t++)old+=OLDC.up[t-1]}}
+  for(const k of ['amp','pa','light','venue'])for(let t=1;t<=(o[k]|0);t++)old+=OLDC[k][t]||0;
+  for(const k in (o.ped||{}))if(o.ped[k]){old+=OLDC.ped[k]||0;if(PEDMAP[k])B.own[PEDMAP[k]]=1}
+  B.w.own=B.w.own||{};B.adj=Math.max(0,bandCost(B,0,1)-old)}
+ B.m=B.m||{};B.m.vocal=1;B.own=B.own||{};B.eq=B.eq||{};B.fest=B.fest||{};B.w=B.w||{};B.w.own=B.w.own||{};B.w.eq=B.w.eq||{};
+ GL.forEach(g=>{if(!g[3]&&g[1]!=='part')B.own[g[0]]=1});return B}
 const bandPower=B=>Math.round(bandCost(B,1)/10)+MEM.filter(M=>B.m[M.k]).length*5;
-function bandStat(){const B=bandOf(),e=coinEarned(),pw=bandPower(B),fans=Math.round(e*(1+pw/40));let rk=RANK[0][1];RANK.forEach(r=>{if(fans>=r[0])rk=r[1]});return{B,earned:e,coins:e-bandCost(B),pw,fans,rk}}
+function bandStat(){const B=bandOf(),e=coinEarned(),pw=bandPower(B),fans=Math.round(e*(1+pw/200));let rk=RANK[0][1];RANK.forEach(r=>{if(fans>=r[0])rk=r[1]});
+ return{B,earned:e,coins:e-bandCost(B),pw,fans,rk,fest:FESTS.filter(F=>B.fest[F[0]]).length}}
 const fmtK=n=>n>=10000?(n/10000).toFixed(n>=100000?0:1).replace(/\.0$/,'')+'만':fmt(n);
-const BL={tap:['앵콜! 앵콜!','오늘도 기록하고 합주하자!','더 큰 무대로 가 보자!','관객들이 기다려!','한 곡 더?','우리 사운드 좋아졌지?','물 마시고 목 풀자!'],
- buy:['우와, 소리가 달라졌어!','이걸로 다음 공연 찢자!','새 장비 최고!','투어 갈 준비 완료!'],hire:['합류했어요! 잘 부탁해!','드디어 같이 합주하네!','새 멤버 등장!']};
-let bandF=0,bandT=null,bandBubT=0,bandWho='vocal';
+const pickR=a=>a[Math.floor(Math.random()*a.length)];
+const BL={tap:['앵콜! 앵콜!','오늘도 기록하고 합주하자!','더 큰 무대로 가 보자!','관객들이 기다려!','한 곡 더?','우리 사운드 좋아졌지?','물 마시고 목 풀자!','다음 페스티벌은 어디야?'],
+ buy:['우와, 소리가 달라졌어!','이걸로 다음 공연 찢자!','새 장비 최고!','장비병 치료 완료… 아마도?'],hire:['합류했어요! 잘 부탁해!','드디어 같이 합주하네!','새 멤버 등장!'],
+ part:['쿵! 소리가 더 풍성해졌어','드럼 세트가 점점 완성돼 가!','이제 필인도 칠 수 있어!']};
+let bandF=0,bandT=null,bandBubT=0,bandWho='vocal',bandCat='mem',bandSub='vocal';
 function bandSay(t){const b=$('bBub');if(!b)return;b.textContent=t;b.hidden=false;bandBubT=Date.now()+3200}
 function drawStage(){const st=bandStat();$('bStage').innerHTML=bandSVG(st.B,st.fans,bandF)}
 function bandTick(){if(document.hidden||location.hash!=='#band')return;if(!matchMedia('(prefers-reduced-motion: reduce)').matches)bandF^=1;drawStage();if(bandBubT&&Date.now()>bandBubT){bandBubT=0;$('bBub').hidden=true}}
-const coinB=(c,ok,lab)=>'<button class="btn'+(ok?'':' g')+'" type="button" '+lab+(ok?'':' disabled')+'>'+pxi('coin')+' '+fmt(c)+'</button>';
-function shopRow(title,cur,next,cost,coins,attr,maxTxt){return '<div class="shr"><div><b>'+esc(title)+'</b><small>'+esc(cur)+(next?' → <em>'+esc(next)+'</em>':'')+'</small></div>'+(next?coinB(cost,coins>=cost,attr):'<span class="max">'+(maxTxt||'최고 단계')+'</span>')+'</div>'}
-function renderBand(){if(!$('bMem'))return;const st=bandStat(),B=st.B,c=st.coins;
- $('coinTop').innerHTML=pxi('coin')+'<b>'+fmt(c)+'</b>';
- $('bCoins').textContent=fmt(c);$('bFans').textContent=fmtK(st.fans);$('bRank').textContent=st.rk;$('bPow').textContent=fmt(st.pw);
- $('bTitle').textContent=(B.name||'이름 없는 밴드')+' · '+VEN.lv[B.venue|0];
- $('bMem').innerHTML=MEM.map(M=>{const l=B.m[M.k]|0;
-  if(!l)return shopRow(M.n+' 세션','아직 없음',M.ins[0]+'와 함께 고용',M.hire,c,'data-buy="m:'+M.k+'"');
-  return shopRow(M.n,M.ins[l-1],l<5?M.ins[l]:'',UPC[l],c,'data-buy="m:'+M.k+'"')}).join('');
- $('bGear').innerHTML=Object.keys(GEAR).map(k=>{const G=GEAR[k],l=B[k]|0;return shopRow(G.n,G.lv[l],l<G.lv.length-1?G.lv[l+1]:'',G.c[l+1],c,'data-buy="g:'+k+'"')}).join('');
- $('bPed').innerHTML=PED.map(p=>B.ped[p[0]]?'<span class="ped on" style="--pc:'+p[3]+'"><i></i>'+esc(p[1])+'</span>':'<button type="button" class="ped" style="--pc:'+p[3]+'" data-buy="p:'+p[0]+'"'+(c>=p[2]?'':' disabled')+'><i></i>'+esc(p[1])+' · '+pxi('coin')+p[2]+'</button>').join('');
- const v=B.venue|0;$('bVen').innerHTML=v<5?shopRow('다음 공연장',VEN.lv[v],VEN.lv[v+1],VEN.c[v+1],st.pw>=VEN.need[v+1]?c:-1,'data-buy="v:"')+'<p class="hint">'+(st.pw>=VEN.need[v+1]?'밴드 파워 조건을 채웠어요.':'밴드 파워 '+VEN.need[v+1]+' 이상 필요 (지금 '+st.pw+'). 멤버와 장비를 키워 보세요.')+'</p>':shopRow('공연장',VEN.lv[5],'',0,c,'','꿈의 무대!');
- const hired=MEM.filter(M=>B.m[M.k]);if(!B.m[bandWho])bandWho='vocal';const WM=MEM.find(M=>M.k===bandWho),eq=outfitOf(B,WM);
- $('bWho').innerHTML=hired.map(M=>'<button type="button" data-who="'+M.k+'" aria-pressed="'+(M.k===bandWho)+'">'+M.n+'</button>').join('');
- $('bPrev').innerHTML=memberPreview(B,WM,eq);
- $('bWard').innerHTML=Object.keys(WARD).map(sl=>'<h3>'+SLOTN[sl]+'</h3><div class="wchips">'+Object.keys(WARD[sl]).map(id=>{const it=WARD[sl][id],own=!it.c||B.w.own[id],on=eq[sl]===id;
-  return '<button type="button" data-buy="w:'+sl+':'+id+'" aria-pressed="'+on+'"'+(!own&&c<it.c?' disabled':'')+'>'+esc(it.n)+'<small>'+(on?'입는 중':own?'입기':pxi('coin')+it.c)+'</small></button>'}).join('')+'</div>').join('');
+const coinB=(c,ok,attr)=>'<button class="btn'+(ok?'':' g')+'" type="button" '+attr+(ok?'':' disabled')+'>'+pxi('coin')+' '+fmt(c)+'</button>';
+function shopRow(title,cur,next,cost,ok,attr,maxTxt,pv){return '<div class="shr">'+(pv||'')+'<div class="sht"><b>'+esc(title)+'</b><small>'+cur+(next?' → <em>'+esc(next)+'</em>':'')+'</small></div>'+(next?coinB(cost,ok,attr):'<span class="max">'+(maxTxt||'최고 단계')+'</span>')+'</div>'}
+const PRV={};
+function prv(it){if(PRV[it.id])return PRV[it.id];let L,vb,sc=2;
+ if(it.sl==='guitar'||it.sl==='bass'){L=guitarL(it,it.sl==='bass');sc=1.6}
+ else if(it.sl==='vocal'){L=micL(it.col);vb='3 0 8 14';sc=3}
+ else if(it.sl==='keys'){L=keysL(it.t,it.col);sc=1.6}
+ else if(it.sl==='kit'){L=drumsL({},it.col,0);vb='19 15 23 24';sc=2}
+ else if(it.sl==='part'){L=drumsL({[it.id]:1},'#8A6A50',0);sc=1}
+ else if(it.sl==='amp'||it.sl==='bamp'){L=ampL(it);sc=it.v>=5?1:it.v>=4?1.4:2}
+ else{L=pedalL(it);sc=3}
+ const v=vb?vb.split(' ').map(Number):[0,0,L.w,L.h];return PRV[it.id]='<span class="prv"><svg viewBox="'+v.join(' ')+'" width="'+Math.round(v[2]*sc)+'" height="'+Math.round(v[3]*sc)+'" shape-rendering="crispEdges">'+L.svg(0,0)+'</svg></span>'}
+const SLOT_OF={vocal:['vocal'],guitar:['guitar'],bass:['bass'],drum:['kit','part'],keys:['keys']};
+function itemRow(it,st){const B=st.B,own=!!B.own[it.id],on=B.eq[it.sl]===it.id||(!B.eq[it.sl]&&!it.c&&own),multi=it.sl==='part'||it.sl==='ped';
+ const sub=it.c?fmt(it.c)+'코인':'기본 장비';const desc=(it.sh?SHN[it.sh]+' · ':'')+sub;
+ const right=own?(multi?'<span class="max">'+(it.sl==='part'?'설치됨':'보드에 있음')+'</span>':on?'<span class="max on">사용 중</span>':'<button class="btn g" type="button" data-buy="e:'+it.id+'">쓰기</button>'):coinB(it.c,st.coins>=it.c,'data-buy="i:'+it.id+'"');
+ return '<div class="shr">'+prv(it)+'<div class="sht"><b>'+esc(it.n)+'</b><small>'+esc(desc)+'</small></div>'+right+'</div>'}
+const items=sl=>GL.filter(g=>g[1]===sl).map(g=>GI[g[0]]);
+const segH=(list,cur,attr)=>'<div class="seg">'+list.map(([k,n])=>'<button type="button" '+attr+'="'+k+'" aria-pressed="'+(k===cur)+'">'+n+'</button>').join('')+'</div>';
+const CATS=[['mem','멤버'],['inst','악기'],['amp','앰프·페달'],['gear','무대 장비'],['ven','공연장'],['fest','페스티벌'],['ward','꾸미기']];
+const PANELS={
+ mem:st=>{const B=st.B;return '<h2>멤버</h2>'+MEM.map(M=>{const hired=B.m[M.k];const sl=SLOT_OF[M.k][0],cur=hired?(eqOf(B,sl)||GI[GL.find(g=>g[1]===sl&&!g[3])[0]]).n:'';
+  return '<div class="shr"><span class="prv"><svg viewBox="2 0 28 24" width="56" height="48" shape-rendering="crispEdges">'+memberPreview(B,M)+'</svg></span><div class="sht"><b>'+M.n+(M.k==='vocal'?' (리더)':' 세션')+'</b><small>'+(hired?esc(cur)+(M.k==='drum'?' · 파트 '+items('part').filter(p=>B.own[p.id]).length+'/'+items('part').length:''):M.k==='drum'?'킥 드럼 하나로 시작해서 파트를 하나씩 더해요':'고용하면 연습용 악기를 들고 와요')+'</small></div>'+(hired?'<span class="max on">함께하는 중</span>':coinB(M.hire,st.coins>=M.hire,'data-buy="m:'+M.k+'"'))+'</div>'}).join('')},
+ inst:st=>{const B=st.B,hired=MEM.filter(M=>B.m[M.k]);if(!B.m[bandSub])bandSub='vocal';
+  return '<h2>악기</h2>'+segH(hired.map(M=>[M.k,M.n]),bandSub,'data-sub')+SLOT_OF[bandSub].map(sl=>(bandSub==='drum'?'<h3>'+SLOTS[sl]+'</h3>':'')+items(sl).map(it=>itemRow(it,st)).join('')).join('')+(hired.length<MEM.length?'<p class="hint">세션을 고용하면 그 멤버의 악기도 살 수 있어요.</p>':'')},
+ amp:st=>{const B=st.B;return '<h2>기타 앰프</h2>'+(B.m.guitar?items('amp').map(it=>itemRow(it,st)).join(''):'<p class="hint">기타 세션을 고용하면 살 수 있어요.</p>')+
+  '<h2 style="margin-top:20px">베이스 앰프</h2>'+(B.m.bass?items('bamp').map(it=>itemRow(it,st)).join(''):'<p class="hint">베이스 세션을 고용하면 살 수 있어요.</p>')+
+  '<h2 style="margin-top:20px">페달보드</h2><p class="hint" style="margin-top:0">산 페달은 모두 기타 앞 페달보드에 놓여요. 무대에는 9개까지 보여요.</p>'+(B.m.guitar?items('ped').map(it=>itemRow(it,st)).join(''):'<p class="hint">기타 세션을 고용하면 살 수 있어요.</p>')},
+ gear:st=>{const B=st.B,p=B.pa|0,l=B.light|0;return '<h2>무대 장비</h2>'+shopRow('PA 스피커',esc(PA_LV[p][0]),p<PA_LV.length-1?PA_LV[p+1][0]:'',p<PA_LV.length-1?PA_LV[p+1][1]:0,p<PA_LV.length-1&&st.coins>=PA_LV[p+1][1],'data-buy="pa"')+
+  shopRow('조명',esc(LT_LV[l][0]),l<LT_LV.length-1?LT_LV[l+1][0]:'',l<LT_LV.length-1?LT_LV[l+1][1]:0,l<LT_LV.length-1&&st.coins>=LT_LV[l+1][1],'data-buy="lt"')+'<p class="hint">PA는 6단계, 조명은 6단계까지 있어요. 마지막 조명은 무대 양옆에 불꽃이 올라와요.</p>'},
+ ven:st=>{const B=st.B,v=B.ven|0,at=B.at||'v:'+v;return '<h2>공연장</h2><p class="hint" style="margin-top:0">차례대로 넓혀 가요. 산 공연장과 출연한 페스티벌 중에서 지금 무대를 고를 수 있어요.</p>'+VENS.map((V,i)=>{
+  const right=i<=v?(at==='v:'+i?'<span class="max on">지금 무대</span>':'<button class="btn g" type="button" data-buy="at:v:'+i+'">무대로</button>'):i===v+1?(st.pw>=V[2]?coinB(V[1],st.coins>=V[1],'data-buy="v:'+i+'"'):'<span class="max">파워 '+V[2]+' 필요</span>'):'<span class="max">잠김</span>';
+  return '<div class="shr"><div class="sht"><b>'+V[0]+'</b><small>'+(i?fmt(V[1])+'코인 · 밴드 파워 '+V[2]+' 이상':'처음 무대')+'</small></div>'+right+'</div>'}).join('')},
+ fest:st=>{const B=st.B,at=B.at||'';return '<h2>페스티벌 · 아티스트 팔찌</h2><p class="hint" style="margin-top:0">팬과 밴드 파워 조건을 채우고 출연비를 내면 무대에 서고 아티스트 팔찌를 받아요. 모은 팔찌 '+st.fest+'/'+FESTS.length+'</p><div class="wbands">'+FESTS.map(F=>{const got=B.fest[F[0]],ok=st.fans>=F[3]&&st.pw>=F[4];
+  return '<div class="wb'+(got?' got':'')+'">'+wristSVG(F,!!got)+'<b>'+esc(F[1])+'</b><small>'+esc(F[2])+'</small>'+(got?'<small>'+esc(got.replace(/-/g,'.'))+' 출연</small>'+(at==='f:'+F[0]?'<span class="max on">지금 무대</span>':'<button class="btn g" type="button" data-buy="at:f:'+F[0]+'">무대로</button>')
+   :'<small>팬 '+fmtK(F[3])+' · 파워 '+F[4]+'</small>'+(ok?'<button class="btn'+(st.coins>=F[5]?'':' g')+'" type="button" data-buy="f:'+F[0]+'"'+(st.coins>=F[5]?'':' disabled')+'>출연 '+pxi('coin')+fmt(F[5])+'</button>':'<span class="max">'+(st.fans<F[3]?'팬 '+fmtK(F[3]-st.fans)+' 더 필요':'파워 '+(F[4]-st.pw)+' 더 필요')+'</span>'))+'</div>'}).join('')+'</div>'},
+ ward:st=>{const B=st.B,c=st.coins,hired=MEM.filter(M=>B.m[M.k]);if(!B.m[bandWho])bandWho='vocal';const WM=MEM.find(M=>M.k===bandWho),eq=outfitOf(B,WM);
+  return '<h2>꾸미기</h2><p class="hint" style="margin-top:0">멤버마다 따로 꾸며요. 헤어스타일·헤어 컬러·옷을 사면 모든 멤버가 같이 쓸 수 있어요. 피부색은 무료로 골라요.</p>'+segH(hired.map(M=>[M.k,M.n]),bandWho,'data-who')+
+  '<div class="ward"><svg viewBox="0 0 32 52" shape-rendering="crispEdges" role="img" aria-label="꾸미기 미리보기">'+memberPreview(B,WM,eq)+'</svg><div><h3>피부색</h3><div class="skins">'+SKINS.map((k,i)=>'<button type="button" data-buy="sk:'+i+'" style="background:'+k+'" aria-label="피부색 '+(i+1)+'" aria-pressed="'+((eq.skin||WM.skin)===k)+'"></button>').join('')+'</div>'+
+  Object.keys(WARD).map(sl=>'<h3>'+SLOTN[sl]+'</h3><div class="wchips">'+Object.keys(WARD[sl]).map(id=>{const it=WARD[sl][id],own=!it.c||B.w.own[id],on=eq[sl]===id;
+   return '<button type="button" data-buy="w:'+sl+':'+id+'" aria-pressed="'+on+'"'+(!own&&c<it.c?' disabled':'')+'>'+(sl==='dye'?'<i class="sw" style="background:'+(id==='c_nat'?WM.hair:it.col)+'"></i>':'')+esc(it.n)+'<small>'+(on?'쓰는 중':own?'쓰기':pxi('coin')+it.c)+'</small></button>'}).join('')+'</div>').join('')+'</div></div>'}};
+function renderBand(){if(!$('bPanel'))return;const st=bandStat(),B=st.B;
+ $('coinTop').innerHTML=pxi('coin')+'<b>'+fmt(st.coins)+'</b>';
+ $('bCoins').textContent=fmt(st.coins);$('bFans').textContent=fmtK(st.fans);$('bRank').textContent=st.rk;$('bPow').textContent=fmt(st.pw);$('bWb').textContent=st.fest+'/'+FESTS.length;
+ const at=B.at||'v:'+(B.ven|0),F=at[0]==='f'&&FESTS.find(x=>x[0]===at.slice(2));$('bTitle').textContent=(B.name||'이름 없는 밴드')+' · '+(F?F[1]:VENS[+at.slice(2)||0][0]);
+ $('bCat').innerHTML=CATS.map(([k,n])=>'<button type="button" data-cat="'+k+'" aria-pressed="'+(k===bandCat)+'">'+n+'</button>').join('');
+ $('bPanel').innerHTML=PANELS[bandCat](st);
  const td=dayCoin(day(ymd(new Date())));
  $('bRules').innerHTML=[['세트 1개마다','+2'],['운동한 날 보너스','+10'],['러닝머신 등 유산소 1km마다 (하루 20km까지)','+5'],['물 250ml마다 (목표까지)','+1'],['물 목표 달성','+5'],['식단 1개마다 (하루 6개까지)','+2'],['체중 기록','+5']].map(r=>'<li><span>'+r[0]+'</span><b>'+r[1]+'</b></li>').join('')+'<li><span>오늘 모은 코인</span><b>'+sumC(td)+'</b></li>';
  if(document.activeElement!==$('bName'))$('bName').value=B.name||'';
  if(location.hash==='#band')drawStage()}
-function bandBuy(spec){const st=bandStat(),B=st.B,[t,k]=spec.split(':');let cost=0,lab='',kind='buy';
- if(t==='m'){const M=MEM.find(x=>x.k===k),l=B.m[k]|0;if(l>=5)return;cost=l?UPC[l]:M.hire;lab=l?M.ins[l]:M.n+' 세션';if(!l)kind='hire';B.m[k]=l+1}
- else if(t==='g'){const G=GEAR[k],l=B[k]|0;if(l>=G.lv.length-1)return;cost=G.c[l+1];lab=G.lv[l+1];B[k]=l+1}
- else if(t==='p'){const p=PED.find(x=>x[0]===k);if(B.ped[k])return;cost=p[2];lab=p[1]+' 페달';B.ped[k]=1}
- else if(t==='w'){const[,sl,id]=spec.split(':'),it=WARD[sl]&&WARD[sl][id];if(!it)return;const M=MEM.find(x=>x.k===bandWho);if(outfitOf(B,M)[sl]===id)return;
-  const own=!it.c||B.w.own[id];cost=own?0:it.c;if(cost>st.coins)return toast('코인이 '+fmt(cost-st.coins)+'개 모자라요');if(!own)B.w.own[id]=1;B.w.eq[M.k]={...(B.w.eq[M.k]||{}),[sl]:id};
-  setSettings(s=>{s.band=B},M.n+' · '+it.n+(own?' 입기':' 구입 · -'+fmt(cost)+'코인'));if(!own)bandSay(pickR(['어때, 잘 어울려?','무대 의상 최고!','이거 입고 공연하자!']));return}
- else if(t==='v'){const v=B.venue|0;if(v>=5||st.pw<VEN.need[v+1])return;cost=VEN.c[v+1];lab=VEN.lv[v+1];B.venue=v+1;kind='venue'}
- if(cost>st.coins)return toast('코인이 '+fmt(cost-st.coins)+'개 모자라요');
- setSettings(s=>{s.band=B},lab+(kind==='hire'?' 고용':kind==='venue'?'(으)로 이전':' 구입')+' · -'+fmt(cost)+'코인');
- bandSay(kind==='venue'?VEN.lv[B.venue]+'에서 첫 공연이다!':pickR(BL[kind==='hire'?'hire':'buy']))}
-const pickR=a=>a[Math.floor(Math.random()*a.length)];
-$('bShop').onclick=e=>{const b=e.target.closest('[data-buy]');if(b&&!b.disabled)bandBuy(b.dataset.buy)};
-$('bWho').onclick=e=>{const b=e.target.closest('[data-who]');if(b){bandWho=b.dataset.who;renderBand()}};
+function bandBuy(spec){const st=bandStat(),B=st.B,p=spec.split(':'),t=p[0];let cost=0,msg='',say='',kind='buy';
+ const pay=(c,m,sy)=>{if(c>st.coins){toast('코인이 '+fmt(c-st.coins)+'개 모자라요');return false}cost=c;msg=m;say=sy||'';return true};
+ if(t==='m'){const M=MEM.find(x=>x.k===p[1]);if(!M||B.m[M.k]||!pay(M.hire,M.n+' 세션 고용 · -'+fmt(M.hire)+'코인',pickR(BL.hire)))return;B.m[M.k]=1}
+ else if(t==='i'){const it=GI[p[1]];if(!it||B.own[it.id])return;if(!pay(it.c,it.n+' 구입 · -'+fmt(it.c)+'코인',pickR(it.sl==='part'?BL.part:BL.buy)))return;B.own[it.id]=1;if(it.sl!=='part'&&it.sl!=='ped')B.eq[it.sl]=it.id}
+ else if(t==='e'){const it=GI[p[1]];if(!it||!B.own[it.id])return;B.eq[it.sl]=it.id;msg=it.n+'(으)로 바꿨어요'}
+ else if(t==='pa'||t==='lt'){const LV=t==='pa'?PA_LV:LT_LV,k=t==='pa'?'pa':'light',l=B[k]|0;if(l>=LV.length-1||!pay(LV[l+1][1],LV[l+1][0]+' 설치 · -'+fmt(LV[l+1][1])+'코인',pickR(BL.buy)))return;B[k]=l+1}
+ else if(t==='v'){const i=+p[1],V=VENS[i];if(!V||i!==(B.ven|0)+1||st.pw<V[2]||!pay(V[1],V[0]+'(으)로 옮겼어요 · -'+fmt(V[1])+'코인',V[0]+'에서 첫 공연이다!'))return;B.ven=i;B.at='v:'+i}
+ else if(t==='at'){B.at=p[1]+':'+p[2];msg='무대를 바꿨어요'}
+ else if(t==='f'){const F=FESTS.find(x=>x[0]===p[1]);if(!F||B.fest[F[0]]||st.fans<F[3]||st.pw<F[4]||!pay(F[5],F[1]+' 출연! 아티스트 팔찌를 받았어요 · -'+fmt(F[5])+'코인',F[1]+'! 소리 질러!'))return;B.fest[F[0]]=ymd(new Date());B.at='f:'+F[0]}
+ else if(t==='sk'){const M=MEM.find(x=>x.k===bandWho);B.w.eq[M.k]={...(B.w.eq[M.k]||{}),skin:SKINS[+p[1]]};msg=M.n+' 피부색을 바꿨어요'}
+ else if(t==='w'){const sl=p[1],id=p[2],it=WARD[sl]&&WARD[sl][id];if(!it)return;const M=MEM.find(x=>x.k===bandWho);if(outfitOf(B,M)[sl]===id)return;
+  const own=!it.c||B.w.own[id];if(!own&&!pay(it.c,M.n+' · '+it.n+' 구입 · -'+fmt(it.c)+'코인',pickR(['어때, 잘 어울려?','이게 바로 나야!','이거 하고 공연하자!'])))return;if(!own)B.w.own[id]=1;
+  B.w.eq[M.k]={...(B.w.eq[M.k]||{}),[sl]:id};if(own)msg=M.n+' · '+it.n}
+ else return;
+ setSettings(s=>{s.band=B},msg);if(say)bandSay(say)}
+$('bShop').onclick=e=>{const b=e.target.closest('[data-buy],[data-cat],[data-sub],[data-who]');if(!b||b.disabled)return;
+ if(b.dataset.cat){bandCat=b.dataset.cat;renderBand();return}if(b.dataset.sub){bandSub=b.dataset.sub;renderBand();return}if(b.dataset.who){bandWho=b.dataset.who;renderBand();return}bandBuy(b.dataset.buy)};
 $('bStage').parentNode.onclick=()=>{bandSay(pickR(BL.tap));bandF^=1;drawStage()};
 $('bNameF').onsubmit=e=>{e.preventDefault();const v=$('bName').value.trim().slice(0,16);setSettings(s=>{s.band={...bandOf(),name:v}},v?'밴드 이름을 '+v+'(으)로 정했어요':'밴드 이름을 지웠어요')};
 bandT=setInterval(bandTick,380);
