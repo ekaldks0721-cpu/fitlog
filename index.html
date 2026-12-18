@@ -372,6 +372,8 @@ nav a .pxi svg{width:18px;height:18px}
 :root{--setl:var(--px-line)}
 :root[data-theme=dark]{--setl:#6A7498}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--setl:#6A7498}}
+.clr{position:relative}.clr input{padding-right:48px}.clr input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}
+.clrb{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:2px solid var(--setl);background:var(--px-soft);color:var(--px-ink);font:inherit;font-size:20px;line-height:1;padding:0;cursor:pointer}.clrb[hidden]{display:none}.clrb:active{transform:translateY(-50%) translate(1px,1px)}
 </style>
 </head>
 <body>
@@ -425,7 +427,7 @@ nav a .pxi svg{width:18px;height:18px}
      <div><label for="exEq">기구</label><select id="exEq"></select></div>
     </div>
     <div style="margin-top:12px"><label for="exName">운동 검색 · 직접 입력</label>
-    <input id="exName" type="search" placeholder="예: 벤치, 레그컬, squat" autocomplete="off" required></div>
+    <div class="clr"><input id="exName" type="search" placeholder="예: 벤치, 레그컬, squat" autocomplete="off" required><button type="button" class="clrb" id="exClr" aria-label="입력 내용 지우기" hidden>×</button></div></div>
     <div class="chips" id="exChips"></div>
     <div class="res" id="exRes" role="listbox" aria-label="운동 목록"></div>
     <p class="info" id="exInfo"></p>
@@ -791,6 +793,7 @@ function renderWork(d){
   '<div class="acts"><button class="addset" data-dup="'+esc(ss[ss.length-1].id)+'">'+(km||skind(ss[ss.length-1])==='t'?'+ 같은 기록':'+ 세트')+'</button><button class="addset" data-again="'+esc(bkey)+'" aria-label="'+esc(n)+' 따로 한 번 더 추가" title="이 운동을 따로 한 번 더">+ 따로</button></div></div></div>'}).join('');
 }
 function renderRes(){
+ {const c=$('exClr');if(c)c.hidden=!$('exName').value}
  const box=$('exRes');if(!EX.length)return;
  const q=norm($('exName').value),part=PARTS.find(p=>p[0]===$('exPart').value),eq=$('exEq').value;
  let l=EX.filter(e=>{
@@ -942,7 +945,8 @@ function route(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'workout';
  if(v==='body')drawChart();}
 addEventListener('hashchange',route);route();
 
-$('exName').addEventListener('input',()=>{const v=$('exName').value;sel=v&&findEx(v)&&norm(findEx(v).k)===norm(v)?findEx(v):null;distMode();showInfo();showPrev();renderRes()});
+$('exClr').onclick=()=>{const i=$('exName');i.value='';i.dispatchEvent(new Event('input',{bubbles:true}));i.focus()};
+$('exName').addEventListener('input',()=>{$('exClr').hidden=!$('exName').value;const v=$('exName').value;sel=v&&findEx(v)&&norm(findEx(v).k)===norm(v)?findEx(v):null;distMode();showInfo();showPrev();renderRes()});
 $('exPart').onchange=$('exEq').onchange=renderRes;
 $('exRes').onclick=e=>{if(e.target.closest('[data-myadd]'))return openMy($('exName').value.trim());const b=e.target.closest('[data-id]');if(b)pick(null,byId[b.dataset.id])};
 $('exMode').onclick=e=>{const b=e.target.closest('[data-mode]');if(!b)return;const name=$('exName').value.trim(),m=b.dataset.mode;
