@@ -1182,17 +1182,20 @@ $('mFoods').onclick=e=>{const a=e.target.closest('[data-fadd]'),b=e.target.close
 /* ---------- routines ---------- */
 const PW=(kg,reps,n)=>Array.from({length:n},()=>({kg,reps}));
 const PRESETS=[{id:'pre_push',name:'밀기 (가슴·어깨·삼두)',items:[
- {ex:'러닝머신 걷기',eid:'Walking_Treadmill',list:[{km:0.5,min:5}]},
+ {ex:'러닝머신 걷기',eid:'Walking_Treadmill',list:[{km:0.5,min:5,spd:6}]},
  {ex:'바벨 벤치프레스',eid:'Barbell_Bench_Press_-_Medium_Grip',list:PW(20,8,3)},
  {ex:'인클라인 바벨 벤치프레스',eid:'Barbell_Incline_Bench_Press_-_Medium_Grip',list:PW(20,8,3)},
  {ex:'사이드 레터럴 레이즈',eid:'Side_Lateral_Raise',list:PW(2,8,3)},
  {ex:'트라이셉스 푸시다운',eid:'Triceps_Pushdown',list:PW(15,8,3)},
  {ex:'트라이셉스 덤벨 킥백',eid:'Tricep_Dumbbell_Kickback',list:PW(3,8,3)},
  {ex:'행잉 레그레이즈',eid:'Hanging_Leg_Raise',list:PW(0,10,3)},
- {ex:'러닝머신 걷기',eid:'Walking_Treadmill',list:[{km:6,min:30}]}]}];
+ {ex:'러닝머신 걷기',eid:'Walking_Treadmill',list:[{km:3,min:30,spd:6}]}]}];
 PRESETS.forEach(r=>r.items=r.items.map(it=>{const l=it.list,x=l[l.length-1],o={...it,sets:l.length};if(x.km!=null){o.km=x.km;o.min=x.min}else if(x.reps==null)o.tm=x.min;else{o.kg=x.kg;o.reps=x.reps}return o}));
 const rtSum=r=>r.items.map(i=>esc(i.ex)+' '+i.sets+'세트').join(' · ');
+const PREFIX=[[0.5,5,{km:0.5,min:5,spd:6}],[6,30,{km:3,min:30,spd:6}]];
+const preStale=r=>r&&r.id==='pre_push'&&r.items.some(it=>(it.list||[]).some(v=>PREFIX.some(([k,m])=>v.km===k&&v.min===m&&!v.spd)));
 function renderRoutines(d){
+ if(preStale((settings.routines||[]).find(r=>r.id==='pre_push')))setSettings(st=>{st.routines=st.routines.map(r=>r.id!=='pre_push'?r:{...r,items:r.items.map(it=>{if(!it.list)return it;const list=it.list.map(v=>{const f=PREFIX.find(([k,m])=>v.km===k&&v.min===m&&!v.spd);return f?{...f[2]}:v}),x=list[list.length-1];return x.km!=null?{...it,list,km:x.km,min:x.min}:{...it,list}})})});
  const rs=settings.routines||[],pr=PRESETS.filter(p=>!rs.some(r=>r.id===p.id));
  $('rtPre').innerHTML=pr.length?'<h3 class="rth">기본 루틴</h3>'+pr.map(r=>'<div class="rti"><div><b>'+esc(r.name)+'</b><small>'+rtSum(r)+'</small></div><div class="rtb"><button type="button" class="btn hot" data-rtpre="'+esc(r.id)+'">불러오기</button></div></div>').join('')+(rs.length?'<h3 class="rth">내 루틴</h3>':''):'';
  $('rtList').innerHTML=rs.length?rs.map(r=>'<div class="rti"><div><b>'+esc(r.name)+'</b><small>'+r.items.map(i=>esc(i.ex)+' '+i.sets+'세트').join(' · ')+'</small></div><div class="rtb"><button type="button" class="btn hot" data-rtgo="'+esc(r.id)+'">불러오기</button><button type="button" class="x" data-rtdel="'+esc(r.id)+'" aria-label="'+esc(r.name)+' 루틴 삭제">×</button></div></div>').join('')
