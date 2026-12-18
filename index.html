@@ -105,6 +105,10 @@ body.dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .set{display:flex;align-items:center;gap:6px;background:var(--card);border-radius:12px;padding:6px 6px 6px 12px;font-variant-numeric:tabular-nums}
 .set i{font-style:normal;color:var(--mut);font-size:13px}
 .set[data-sid]{cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.sv{border:0;background:none;padding:2px 4px;margin:-2px 0;font:inherit;color:inherit;cursor:pointer;border-bottom:2px dotted var(--mut);border-radius:0}
+.sv:hover,.sv:focus-visible{background:var(--px-soft)}
+.stp{display:flex;gap:6px;align-items:stretch}.stp input{flex:1;min-width:0;text-align:center}.stp button{flex:none;width:44px;font:inherit;font-size:15px;background:var(--px-bg);border:2px solid var(--px-line);box-shadow:2px 2px 0 var(--px-line);cursor:pointer}.stp button:active{transform:translate(2px,2px);box-shadow:none}
+#setDlg{width:min(420px,94vw)}#setDlg [hidden]{display:none!important}#fSet{padding:0;border:0!important;background:none}#setDlg .row{margin-top:12px;grid-template-columns:1fr}#setDlg .ckl{display:flex;gap:8px;align-items:center;margin-top:14px;font-size:14px;cursor:pointer}#setDlg .ckl input{width:20px;height:20px;flex:none;accent-color:var(--hot)}.stp input{font-size:18px}
 .set.sdrag{outline:2px dashed var(--hot);outline-offset:2px;opacity:.85;transform:scale(1.05);z-index:2;position:relative;cursor:grabbing}
 .x{width:32px;height:32px;border:0;border-radius:9px;background:transparent;color:var(--mut);font-size:18px;line-height:1}
 .x:hover{background:var(--line);color:var(--hot)}
@@ -409,7 +413,7 @@ nav a .pxi svg{width:18px;height:18px}
     </div>
     <p class="hint" id="exPrev"></p>
     <div class="row r2 subr"><button class="btn hot" type="submit">세트 추가</button><button class="btn" type="button" id="planAdd">계획에 담기</button></div>
-    <p class="hint" style="margin:6px 0 0">계획에 담으면 오른쪽 목록에 빈 칸으로 들어가요. 세트를 마칠 때마다 체크하세요. 운동 순서는 ☰ 손잡이로, 세트 순서는 세트를 끌어서 바꿔요(휴대폰은 꾹 누른 채 끌기).</p>
+    <p class="hint" style="margin:6px 0 0">계획에 담으면 오른쪽 목록에 빈 칸으로 들어가요. 세트를 마칠 때마다 체크하세요. 운동 순서는 ☰ 손잡이로, 세트 순서는 세트를 끌어서 바꿔요(휴대폰은 꾹 누른 채 끌기). 세트 값을 누르면 무게·횟수를 고칠 수 있어요.</p>
     <button class="btn g full" type="button" id="myOpen" style="margin-top:10px">+ 목록에 없는 운동 추가 (요가·수영·발레 등)</button>
    </form>
    <div>
@@ -434,6 +438,16 @@ nav a .pxi svg{width:18px;height:18px}
    <button class="btn hot full" type="submit" style="margin-top:12px">내 운동에 추가</button>
   </form>
   <h3 style="margin:18px 0 6px">내 운동 목록</h3><div id="myList"></div>
+ </div></dialog>
+ <dialog id="setDlg" aria-labelledby="setTitle"><div class="dlg"><div class="dlgh"><div><h2 id="setTitle" style="margin:0">세트 수정</h2><small id="setSub"></small></div><button class="x" type="button" id="setClose" aria-label="닫기">×</button></div>
+  <form id="fSet">
+   <div class="row" id="seKgR"><div><label for="seKg">무게 (kg)</label><div class="stp"><button type="button" data-st="seKg" data-d="-2.5" aria-label="무게 2.5kg 빼기">−</button><input id="seKg" type="number" inputmode="decimal" min="0" max="1000" step="0.5"><button type="button" data-st="seKg" data-d="2.5" aria-label="무게 2.5kg 더하기">+</button></div></div></div>
+   <div class="row" id="seRepsR"><div><label for="seReps">횟수</label><div class="stp"><button type="button" data-st="seReps" data-d="-1" aria-label="횟수 1 빼기">−</button><input id="seReps" type="number" inputmode="numeric" min="1" max="1000" step="1"><button type="button" data-st="seReps" data-d="1" aria-label="횟수 1 더하기">+</button></div></div></div>
+   <div class="row" id="seKmR"><div><label for="seKm">거리 (km)</label><input id="seKm" type="number" inputmode="decimal" min="0.01" max="500" step="0.01"></div></div>
+   <div class="row" id="seMinR"><div><label for="seMin">시간 (분)</label><div class="stp"><button type="button" data-st="seMin" data-d="-5" aria-label="5분 빼기">−</button><input id="seMin" type="number" inputmode="numeric" min="0" max="1440" step="1"><button type="button" data-st="seMin" data-d="5" aria-label="5분 더하기">+</button></div></div></div>
+   <label class="ckl" id="seRestR"><input type="checkbox" id="seRest"> <span id="seRestT">아래 세트에도 똑같이 적용</span></label>
+   <button class="btn hot full" type="submit" style="margin-top:14px">저장</button>
+  </form>
  </div></dialog>
  <dialog id="gDlg" aria-labelledby="gTitle"><div class="dlg"><div class="dlgh"><div><h2 id="gTitle" style="margin:0"></h2><small id="gSub"></small></div><button class="x" type="button" id="gClose" aria-label="닫기">×</button></div><p class="info" id="gInfo"></p><div id="gBody"></div></div></dialog>
 
@@ -732,7 +746,7 @@ function renderWork(d){
   const dn=ss.filter(s=>s.done!==false),v=dn.reduce((a,s)=>a+(+s.kg||0)*(+s.reps||0),0),top=Math.max(0,...dn.map(s=>+s.kg||0)),km=dn.reduce((a,s)=>a+(+s.km||0),0),mn=dn.reduce((a,s)=>a+(+s.min||0),0),pl=ss.length-dn.length;
   const e=findEx(n,ss[0].eid);
   return '<div class="ex" data-exn="'+esc(n)+'"><div class="exh"><h3>'+(g.size>1?'<button type="button" class="grip" data-grip aria-label="'+esc(n)+' 순서 바꾸기 (끌거나 위아래 화살표)" title="끌어서 순서 바꾸기"></button>':'')+esc(n)+'</h3><small>'+(pl?'<span class="prog">'+dn.length+'/'+ss.length+' 완료</span> · ':'')+(!dn.length?'계획만 있어요':km?'총 '+f1(km)+'km'+(mn?' · '+fmt(mn)+'분':''):ss.every(s=>skind(s)==='t')?'총 '+fmt(mn)+'분':dn.length+'세트 · 최고 '+f1(top)+'kg · 볼륨 '+fmt(v)+'kg')+'</small></div>'+(e&&e.c==='my'?'<div class="tag my">'+esc(e.n)+'</div>'+(e.note?'<p class="hint" style="margin:4px 0 0">'+esc(e.note)+'</p>':''):e?'<div class="tag">'+esc(musTxt(e))+' · '+esc(EQ[e.e]||e.e)+'</div><button type="button" class="guide-b" data-guide="'+esc(e.i)+'">'+(hasImg(e)?'동작 사진·설명':'동작 설명')+'</button>':'')+'<div class="sets">'+
-  ss.map((s,i)=>'<span class="set '+(s.done===false?'plan':'done')+'"'+(ss.length>1?' data-sid="'+esc(s.id)+'" title="끌어서 세트 순서 바꾸기"':'')+'><button type="button" class="ck" data-ck="'+esc(s.id)+'" aria-pressed="'+(s.done!==false)+'" aria-label="'+(i+1)+'세트 '+(s.done===false?'완료 체크':'체크 해제')+'">'+(s.done===false?'':'✓')+'</button><i>'+(i+1)+'</i> <b>'+esc(skind(s)!=='w'?setTxt(s):(+s.kg?f1(s.kg)+'kg':'맨몸'))+'</b>'+(skind(s)!=='w'?'':' × '+esc(s.reps))+'<button class="x" data-del="'+esc(s.id)+'" aria-label="세트 삭제">×</button></span>').join('')+
+  ss.map((s,i)=>'<span class="set '+(s.done===false?'plan':'done')+'"'+(ss.length>1?' data-sid="'+esc(s.id)+'" title="끌어서 세트 순서 바꾸기"':'')+'><button type="button" class="ck" data-ck="'+esc(s.id)+'" aria-pressed="'+(s.done!==false)+'" aria-label="'+(i+1)+'세트 '+(s.done===false?'완료 체크':'체크 해제')+'">'+(s.done===false?'':'✓')+'</button><i>'+(i+1)+'</i> <button type="button" class="sv" data-edit="'+esc(s.id)+'" aria-label="'+(i+1)+'세트 수정: '+esc(setTxt(s))+'"><b>'+esc(skind(s)!=='w'?setTxt(s):(+s.kg?f1(s.kg)+'kg':'맨몸'))+'</b>'+(skind(s)!=='w'?'':' × '+esc(s.reps))+'</button><button class="x" data-del="'+esc(s.id)+'" aria-label="세트 삭제">×</button></span>').join('')+
   '<button class="addset" data-dup="'+esc(ss[ss.length-1].id)+'">'+(km||skind(ss[ss.length-1])==='t'?'+ 같은 기록':'+ 같은 세트')+'</button></div></div>'}).join('');
 }
 function renderRes(){
@@ -927,6 +941,7 @@ $('gDlg').onclick=e=>{if(e.target===$('gDlg'))$('gDlg').close()};
 $('workList').onclick=e=>{
  const ck=e.target.closest('[data-ck]');if(ck){const d0=day(cur),s0=d0.sets.find(x=>x.id===ck.dataset.ck);if(!s0)return;const on=s0.done===false,same=d0.sets.filter(x=>x.ex===s0.ex),i=same.indexOf(s0)+1;
   edit(cur,d=>{const x=d.sets.find(y=>y.id===s0.id);if(on){delete x.done;x.t=Date.now()}else x.done=false},on?s0.ex+' '+i+'세트 완료! ('+(same.filter(x=>x.done!==false).length+1)+'/'+same.length+')':s0.ex+' '+i+'세트 체크 해제');return}
+ const sv=e.target.closest('[data-edit]');if(sv){if(Date.now()-sJust>400)openSet(sv.dataset.edit);return}
  const gb=e.target.closest('[data-guide]');if(gb&&byId[gb.dataset.guide])return openGuide(byId[gb.dataset.guide]);
  const del=e.target.closest('[data-del]'),dup=e.target.closest('[data-dup]');
  if(del)edit(cur,d=>{d.sets=d.sets.filter(s=>s.id!==del.dataset.del)},'세트 삭제');
@@ -947,9 +962,9 @@ $('workList').addEventListener('pointerdown',e=>{
  window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);
 });
 const setOrder=(n,ids,msg)=>edit(cur,d=>{const pos=[];d.sets.forEach((s,i)=>{if(s.ex===n)pos.push(i)});const by=new Map(d.sets.map(s=>[s.id,s])),cur2=pos.map(i=>d.sets[i]);const o=[...ids.map(id=>by.get(id)).filter(s=>s&&s.ex===n),...cur2.filter(s=>!ids.includes(s.id))];pos.forEach((p,k)=>d.sets[p]=o[k])},msg||n+' 세트 순서를 바꿨어요');
-let sDrag=null;
+let sDrag=null,sJust=0,seId=null;
 $('workList').addEventListener('pointerdown',e=>{
- const it=e.target.closest('.set[data-sid]');if(!it||e.target.closest('button')||e.button>0)return;
+ const it=e.target.closest('.set[data-sid]');if(!it||e.target.closest('.ck,.x')||e.button>0)return;
  const box=it.parentNode,x0=e.clientX,y0=e.clientY,touch=e.pointerType!=='mouse',ids=()=>[...box.querySelectorAll('.set[data-sid]')].map(x=>x.dataset.sid),start=ids().join();
  let on=false,timer=0;
  const begin=()=>{on=true;sDrag=it;it.classList.add('sdrag');document.body.classList.add('dragging');if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){}};
@@ -957,7 +972,7 @@ $('workList').addEventListener('pointerdown',e=>{
  const place=(x,y)=>{for(const c of box.querySelectorAll('.set[data-sid]:not(.sdrag)')){const r=c.getBoundingClientRect();if(y>=r.top&&y<=r.bottom&&x>=r.left-4&&x<=r.right+4){box.insertBefore(it,x<r.left+r.width/2?c:c.nextSibling);renum();return}}};
  const mv=ev=>{if(!on){const d=Math.hypot(ev.clientX-x0,ev.clientY-y0);if(touch){if(d>8)end()}else if(d>5)begin();return}place(ev.clientX,ev.clientY)};
  const end=()=>{clearTimeout(timer);removeEventListener('pointermove',mv);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);
-  if(!on)return;on=false;sDrag=null;it.classList.remove('sdrag');document.body.classList.remove('dragging');
+  if(!on)return;on=false;sDrag=null;sJust=Date.now();it.classList.remove('sdrag');document.body.classList.remove('dragging');
   const now=ids();if(now.join()!==start)setOrder(it.closest('.ex').dataset.exn,now)};
  if(touch)timer=setTimeout(begin,350);
  addEventListener('pointermove',mv);addEventListener('pointerup',end);addEventListener('pointercancel',end);
@@ -976,6 +991,24 @@ $('workList').addEventListener('keydown',e=>{
  if(j<0||j>=l.length)return;l.splice(i,1);l.splice(j,0,n);exOrder(l,n+' '+(j+1)+'번째로 옮겼어요');
  requestAnimationFrame(()=>{const b=[...$('workList').querySelectorAll('.ex')].find(x=>x.dataset.exn===n);b&&b.querySelector('[data-grip]').focus()});
 });
+function openSet(id){const d=day(cur),s=d.sets.find(x=>x.id===id);if(!s)return;seId=id;
+ const k=skind(s),same=d.sets.filter(x=>x.ex===s.ex),i=same.indexOf(s),rest=same.length-i-1,r=k==='w'&&exMode(s.ex)==='r'&&!+s.kg;
+ $('setTitle').textContent=s.ex+' '+(i+1)+'세트';$('setSub').textContent=s.done===false?'아직 체크 안 한 세트예요':'완료한 세트예요';
+ $('seKgR').hidden=k!=='w'||r;$('seRepsR').hidden=k!=='w';$('seKmR').hidden=k!=='d';$('seMinR').hidden=k==='w';
+ $('seKg').value=+s.kg||0;$('seReps').value=s.reps??'';$('seKm').value=s.km??'';$('seMin').value=s.min??'';
+ $('seRestR').hidden=!rest;$('seRest').checked=false;$('seRestT').textContent='아래 '+rest+'개 세트에도 똑같이 적용';
+ $('setDlg').showModal();const f=$('fSet').querySelector('.row:not([hidden]) input');f&&f.select()}
+$('setClose').onclick=()=>$('setDlg').close();
+$('setDlg').onclick=e=>{if(e.target===$('setDlg'))return $('setDlg').close();const b=e.target.closest('[data-st]');if(!b)return;const inp=$(b.dataset.st),v=Math.max(+inp.min||0,Math.round(((parseFloat(inp.value)||0)+(+b.dataset.d))*100)/100);inp.value=v};
+$('fSet').onsubmit=e=>{e.preventDefault();const d0=day(cur),s0=d0.sets.find(x=>x.id===seId);if(!s0)return $('setDlg').close();
+ const k=skind(s0),v={};
+ if(k==='w'){const reps=parseInt($('seReps').value);if(!(reps>0))return;v.reps=reps;v.kg=$('seKgR').hidden?0:Math.max(0,parseFloat($('seKg').value)||0)}
+ else if(k==='t'){const m=parseInt($('seMin').value);if(!(m>0))return;v.min=m}
+ else{const km=Math.round((parseFloat($('seKm').value)||0)*100)/100;if(!(km>0))return;v.km=km;v.min=parseInt($('seMin').value)||0}
+ const all=$('seRest').checked,same=d0.sets.filter(x=>x.ex===s0.ex),i=same.indexOf(s0),ids=new Set((all?same.slice(i):[s0]).filter(x=>skind(x)===k).map(x=>x.id));
+ $('setDlg').close();
+ edit(cur,d=>{d.sets.forEach(x=>{if(ids.has(x.id))Object.assign(x,v)})},s0.ex+' '+(i+1)+'세트'+(ids.size>1?' 외 '+(ids.size-1)+'개':'')+' → '+setTxt({...s0,...v}));
+};
 const addWater=ml=>{if(ml>0)edit(cur,d=>d.water.push({id:uid(),ml,t:Date.now()}),'물 '+ml+'ml 추가')};
 document.querySelectorAll('[data-ml]').forEach(b=>b.onclick=()=>addWater(+b.dataset.ml));
 $('fWater').onsubmit=e=>{e.preventDefault();addWater(parseInt($('wCustom').value));$('wCustom').value=''};
