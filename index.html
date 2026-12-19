@@ -49,7 +49,7 @@ input,select{width:100%;height:46px;border:1px solid var(--line);border-radius:1
 .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
 .row.r4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .row.r2{grid-template-columns:repeat(2,minmax(0,1fr))}
-.acct{margin:0 0 18px}.acct [hidden]{display:none!important}.acctIn{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:var(--mut)}.acctIn .btn{height:38px}
+.acct{margin:0 0 18px}.acct [hidden]{display:none!important}.acctB{display:flex;gap:8px}.acctIn{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:var(--mut)}.acctIn .btn{height:38px}
 .lgBtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}label.btn{display:inline-flex;align-items:center;cursor:pointer;margin:0;font-size:inherit}
 #bkTxt{width:100%;margin-top:12px;font:12px/1.4 ui-monospace,monospace}
 .btn{height:46px;border:0;border-radius:12px;padding:0 18px;font-weight:700;background:var(--ink);color:var(--bg)}
@@ -407,7 +407,7 @@ nav a .pxi svg{width:18px;height:18px}
 <main class="wrap">
  <p class="status" id="status">기록을 불러오는 중…</p>
  <div class="acct" id="acct" hidden>
-  <div class="acctIn" id="acctIn" hidden><span id="acctWho"></span><button class="btn g" type="button" id="acctOut">로그아웃</button></div>
+  <div class="acctIn" id="acctIn" hidden><span><span id="acctWho"></span> <small id="acctSync"></small></span><span class="acctB"><button class="btn g" type="button" id="acctSyncB">지금 동기화</button><button class="btn g" type="button" id="acctOut">로그아웃</button></span></div>
   <form id="fLogin" hidden>
    <h2>로그인</h2>
    <p class="hint" style="margin-top:0">로그인하면 휴대폰과 컴퓨터 등 여러 기기에서 같은 기록을 볼 수 있어요. 로그인 전 기록은 이 브라우저에만 있고, 로그인하면 계정으로 옮겨져요.</p>
@@ -1334,16 +1334,27 @@ function startLoggedOut(){unsub?.();unsub=null;$('acctIn').hidden=true;$('fLogin
 function startCloud(u){
  unsub?.();const local=readLocal();
  $('fLogin').hidden=true;$('lgPw').value='';$('acctIn').hidden=false;$('acctWho').textContent=(u.email||u.displayName||'내')+' 계정으로 동기화 중';
- mode='fb';ready=false;days={};settings={waterGoal:2000};col='users/'+u.uid+'/docs';last=null;render();setStatus('기록을 불러오는 중…');
+ mode='fb';syncAt=0;pend=false;ready=false;days={};settings={waterGoal:2000};col='users/'+u.uid+'/docs';last=null;render();setStatus('기록을 불러오는 중…');
  const{F,fs}=fb;let moved=!local.length;
  unsub=F.onSnapshot(F.collection(fs,'users',u.uid,'docs'),{includeMetadataChanges:true},snap=>{
   const nd={};let st=null;
   snap.docs.forEach(s=>{const v=s.data();if(v.kind==='settings')st=v;else if(v.date)nd[v.date]=v});
   days=nd;settings={waterGoal:2000,...(st||{})};ready=true;
   if(!moved&&!snap.metadata.fromCache){moved=true;importDocs(local);clearLocal();toast('이 브라우저에만 있던 기록을 계정으로 옮겼어요')}
+  if(!snap.metadata.fromCache){syncAt=Date.now()}pend=snap.metadata.hasPendingWrites;syncTxt();
   setStatus(snap.metadata.fromCache?'오프라인이에요. 기록은 이 기기에 저장되고, 연결되면 자동으로 동기화돼요.':'');render();
  },err=>setStatus('기록을 불러오지 못했어요: '+err.message));
 }
+let syncAt=0,pend=false,rsAt=0;
+function syncTxt(){const e=$('acctSync');if(!e)return;if(mode!=='fb'){e.textContent='';return}
+ const s=Math.round((Date.now()-syncAt)/1000);e.textContent=pend?'· 저장 중…':!syncAt?'· 연결 중…':'· '+(s<60?'방금':s<3600?Math.floor(s/60)+'분 전':hm(syncAt))+' 동기화됨'}
+setInterval(syncTxt,30000);
+// 휴대폰에서 앱을 다시 열면 끊긴 실시간 연결을 바로 다시 이어요
+function resync(force){if(mode!=='fb'||!fb)return;if(!force&&Date.now()-rsAt<3000)return;rsAt=Date.now();const{F,fs}=fb;
+ F.disableNetwork(fs).then(()=>F.enableNetwork(fs)).catch(()=>{})}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')resync()});
+addEventListener('online',()=>resync());addEventListener('pageshow',e=>{if(e.persisted)resync()});
+$('acctSyncB').onclick=()=>{resync(true);toast('서버에서 최신 기록을 다시 불러와요')};
 function fbSet(id,obj){const{F,fs}=fb;F.setDoc(F.doc(fs,col+'/'+id),JSON.parse(JSON.stringify(obj))).catch(e=>setStatus('저장에 실패했어요: '+e.message))}
 $('fLogin').onsubmit=async e=>{e.preventDefault();lgMsg('');try{await fb.Au.signInWithEmailAndPassword(fb.auth,$('lgEmail').value.trim(),$('lgPw').value)}catch(err){lgMsg(lgErr(err))}};
 $('lgNew').onclick=async()=>{lgMsg('');if(!$('fLogin').reportValidity())return;try{await fb.Au.createUserWithEmailAndPassword(fb.auth,$('lgEmail').value.trim(),$('lgPw').value)}catch(err){lgMsg(lgErr(err))}};
