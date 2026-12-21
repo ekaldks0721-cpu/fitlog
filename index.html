@@ -124,6 +124,11 @@ body.dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .log li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
 .log li span{color:var(--mut);font-size:14px}
 .macro{margin-top:16px;display:grid;gap:10px}
+.kgoal{border:3px solid var(--px-line);box-shadow:4px 4px 0 var(--px-line);background:var(--px-bg);padding:12px 14px;margin-bottom:12px}
+.kgoal .kn{font:700 clamp(22px,4.4vw,30px)/1.15 var(--num)}.kgoal .kn span{font-size:.55em;color:var(--mut);font-weight:400}
+.kgoal .kb{height:14px;border:2px solid var(--px-line);background:var(--px-soft);margin:8px 0 6px}.kgoal .kb i{display:block;height:100%;background:var(--px-grn)}.kgoal .kb i.over{background:var(--px-red)}
+.kgoal p{margin:0;font-size:14px;color:var(--mut)}.kgoal p b{color:var(--ink)}
+.ktop{margin-bottom:6px}.kset{margin:0 0 18px}.kset summary{cursor:pointer;font-size:14px;color:var(--mut);padding:4px 0}.kset form{margin-top:6px}
 #fdRes{max-height:260px;margin-top:6px}
 .fdAmt{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
 .fdHead b{display:block;font-weight:700}.fdHead small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
@@ -517,6 +522,27 @@ nav a .pxi svg{width:18px;height:18px}
  </section>
 
  <section id="v-meal" hidden>
+  <div class="ktop">
+    <div class="kgoal" id="kGoal"></div>
+    <details class="kset" id="kSet"><summary>목표 칼로리 설정</summary>
+     <form id="fKcal">
+      <div class="row r2">
+       <div><label for="kGo">목표</label><select id="kGo"><option value="lose">감량 (하루 −500kcal)</option><option value="slow">천천히 감량 (−250kcal)</option><option value="keep">유지</option><option value="gain">근육 늘리기 (+300kcal)</option></select></div>
+       <div><label for="kAct">활동량</label><select id="kAct"><option value="1.2">거의 앉아서 생활</option><option value="1.375">주 1~3회 운동</option><option value="1.55">주 3~5회 운동</option><option value="1.725">매일 강하게 운동</option></select></div>
+      </div>
+      <div class="row r2">
+       <div><label for="kH">키 (cm)</label><input id="kH" type="number" inputmode="decimal" min="100" max="250" step="0.1"></div>
+       <div><label for="kBy">출생연도</label><input id="kBy" type="number" inputmode="numeric" min="1900" max="2025" placeholder="1995"></div>
+      </div>
+      <div class="row r2">
+       <div><label for="kSx">계산용 성별</label><select id="kSx"><option value="">고르지 않음</option><option value="m">남성 기준</option><option value="f">여성 기준</option></select></div>
+       <div><label for="kMan">직접 정하기 (kcal)</label><input id="kMan" type="number" inputmode="numeric" min="800" max="6000" placeholder="비우면 자동 계산"></div>
+      </div>
+      <p class="hint">인바디 탭에 체지방률을 기록하면 체중·체지방률만으로 계산해요 (캐치-맥아들 공식). 키·출생연도·성별은 체지방률 기록이 없을 때만 써요 (미플린-세인트 지어 공식).</p>
+      <button class="btn hot full" type="submit">저장</button>
+     </form>
+    </details>
+  </div>
   <div class="grid2">
    <form id="fMeal">
     <h2>식단 기록</h2>
@@ -543,7 +569,8 @@ nav a .pxi svg{width:18px;height:18px}
     <p class="src">음식 검색 자료: 식품의약품안전처 식품영양성분 데이터베이스 (음식·프랜차이즈 2026-11-25, 가공식품 2026-11-24 기준, 공공누리). 가공식품 1회 양은 식약처 1회 섭취참고량이고, 1인분 양은 식약처 기준이며, 프랜차이즈 메뉴는 탄수화물·지방 값이 빠진 것이 많아요.</p>
     <div class="macro" id="macro"></div>
    </form>
-   <div><h2>오늘 먹은 것</h2><div id="mealList"></div></div>
+   <div>
+    <h2>오늘 먹은 것</h2><div id="mealList"></div></div>
   </div>
  </section>
 
@@ -755,6 +782,24 @@ function distMode(){const name=$('exName').value.trim(),m=exMode(name);
 const water=d=>d.water.reduce((a,w)=>a+(+w.ml||0),0);
 const kcal=d=>d.meals.reduce((a,m)=>a+(+m.kcal||0),0);
 const sortedKeys=()=>Object.keys(days).sort();
+const KG={lose:-500,slow:-250,keep:0,gain:300};
+function kcalPlan(upTo){const k=settings.kcal||{},b=latestBody(upTo),act=+k.act||1.375,adj=KG[k.goal||'keep']??0;
+ if(+k.man)return{goal:+k.man,man:true};
+ if(!b)return{err:'인바디 탭에 체중을 기록하면 계산할 수 있어요.'};
+ let bmr,how;const w=+b.weight;
+ if(+b.fatPct>0){const lbm=w*(1-b.fatPct/100);bmr=370+21.6*lbm;how='체중 '+f1(w)+'kg · 체지방률 '+f1(b.fatPct)+'%'}
+ else{const h=+k.h,a=k.by?new Date().getFullYear()-k.by:0;
+  if(!h||!a||!k.sx)return{err:'체지방률 기록이 없어서 키·출생연도·계산용 성별이 필요해요. 아래 설정에서 넣거나, 인바디 탭에 체지방률을 기록해 주세요.'};
+  bmr=10*w+6.25*h-5*a+(k.sx==='m'?5:-161);how='체중 '+f1(w)+'kg · 키 '+f1(h)+'cm · '+a+'세'}
+ const tdee=bmr*act,goal=Math.max(Math.round(bmr/10)*10,Math.round((tdee+adj)/10)*10);
+ return{goal,bmr:Math.round(bmr),tdee:Math.round(tdee),act,adj,how,floor:goal>Math.round((tdee+adj)/10)*10}}
+function renderKcal(d){const pl=kcalPlan(cur),e=kcal(d),box=$('kGoal');
+ if(pl.err){box.innerHTML='<p><b>하루 목표 칼로리</b><br>'+esc(pl.err)+'</p>';return}
+ const r=e/pl.goal,left=pl.goal-e;
+ box.innerHTML='<div class="kn">'+fmt(e)+' <span>/ '+fmt(pl.goal)+' kcal</span></div><div class="kb" role="progressbar" aria-label="목표 칼로리 대비 섭취" aria-valuemin="0" aria-valuemax="'+pl.goal+'" aria-valuenow="'+e+'"><i class="'+(r>1.05?'over':'')+'" style="width:'+Math.min(100,r*100)+'%"></i></div>'+
+  '<p><b>'+(left>=0?fmt(left)+'kcal 남았어요':fmt(-left)+'kcal 넘었어요')+'</b></p>'+
+  (pl.man?'<p>직접 정한 목표예요.</p>':'<p>기초대사량 '+fmt(pl.bmr)+' × 활동 '+pl.act+' = 유지 '+fmt(pl.tdee)+'kcal'+(pl.adj?(pl.adj>0?' + ':' − ')+Math.abs(pl.adj):'')+(pl.floor?' (기초대사량 아래로는 잡지 않아요)':'')+'<br>'+esc(pl.how)+' 기준</p>');
+ const f=$('fKcal');if(!f.contains(document.activeElement)){const k=settings.kcal||{};$('kGo').value=k.goal||'keep';$('kAct').value=String(k.act||1.375);$('kH').value=k.h??'';$('kBy').value=k.by??'';$('kSx').value=k.sx||'';$('kMan').value=k.man??''}}
 function latestBody(upTo){let r=null;for(const k of sortedKeys()){if(k>upTo)break;if(days[k].body?.weight)r={k,...days[k].body}}return r}
 function prevOf(name,before){
  const ks=sortedKeys().filter(k=>k<before).reverse();
@@ -771,7 +816,7 @@ function render(){syncMy();
  const lab=isToday?'오늘':(dt.getMonth()+1)+'월 '+dt.getDate()+'일 ('+WD[dt.getDay()]+')';
  $('sVol').innerHTML=fmt(vol(d))+'<span>kg</span>';
  $('sWater').innerHTML=fmt(water(d))+'<span>ml</span>';
- $('sKcal').innerHTML=fmt(kcal(d))+'<span>kcal</span>';
+ {const pl=kcalPlan(cur);$('sKcal').innerHTML=fmt(kcal(d))+'<span>'+(pl.goal?'/'+fmt(pl.goal):'')+'kcal</span>'}
  const lb=latestBody(cur);
  $('sWt').innerHTML=(lb?f1(lb.weight):'–')+'<span>kg</span>';
  $('wTitle').textContent=lab+'의 운동';
@@ -872,6 +917,7 @@ function renderWater(d){
 }
 
 function renderMeal(d){
+ renderKcal(d);
  const t=d.meals.reduce((a,m)=>({p:a.p+(+m.p||0),c:a.c+(+m.c||0),f:a.f+(+m.f||0)}),{p:0,c:0,f:0});
  const lb=latestBody(cur),pt=lb?Math.round(lb.weight*1.6):null;
  const kc=t.p*4+t.c*4+t.f*9||1;
@@ -1160,6 +1206,8 @@ $('fBody').onsubmit=e=>{e.preventDefault();const w=num('bW');if(!w)return;
  if(b.fatPct==null&&b.fatKg)b.fatPct=+(b.fatKg/w*100).toFixed(1);
  if(b.fatKg==null&&b.fatPct)b.fatKg=+(b.fatPct*w/100).toFixed(1);
  edit(cur,d=>{d.body=b},'체성분 저장');document.activeElement.blur();render()};
+$('fKcal').onsubmit=e=>{e.preventDefault();const k={goal:$('kGo').value,act:+$('kAct').value,h:num('kH'),by:num('kBy'),sx:$('kSx').value,man:num('kMan')};
+ setSettings(st=>{st.kcal=k},'목표 칼로리 설정을 저장했어요');document.activeElement.blur();$('kSet').open=false;render()};
 $('bDel').onclick=()=>edit(cur,d=>{d.body=null},'체성분 기록 삭제');
 $('bSeg').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;metric=b.dataset.k;
  document.querySelectorAll('#bSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawChart()};
