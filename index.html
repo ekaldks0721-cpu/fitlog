@@ -1287,8 +1287,8 @@ $('fSteps').onsubmit=e=>{e.preventDefault();const v=$('stIn').value.trim(),n=v==
  edit(cur,d=>{if(n==null)delete d.steps;else d.steps=n},n==null?'걸음 수 기록 삭제':'걸음 수 '+fmt(n)+'걸음 저장')};
 $('stGoalB').onclick=()=>{const g=Math.round(+$('stGoal').value);if(!(g>=1000&&g<=100000))return toast('목표는 1,000~100,000걸음 사이로 적어 주세요');
  setSettings(st=>{st.stepGoal=g},'하루 걸음 목표를 '+fmt(g)+'걸음으로 저장했어요');$('stGoal').closest('details').open=false};
-const MEDV=1;let MD=null,mdP=null,mdHits=[];
-const loadMeds=()=>mdP||(mdP=fetch('meds.json?v='+MEDV).then(r=>r.ok?r.json():{m:[]}).catch(()=>({m:[]})).then(d=>MD=(d.s||[]).map(x=>({n:x[0],c:'건강기능식품',k:2,t:x[1]||'',amt:x[2]||'',warn:x[3]||'',q:norm(x[0])})).concat((d.m||[]).map(x=>({n:x[0],c:x[1],k:x[2],t:x[3]||'',q:norm(x[0])})))));
+const MEDV=3;let MD=null,mdP=null,mdHits=[];
+const loadMeds=()=>mdP||(mdP=fetch('meds.json?v='+MEDV).then(r=>r.ok?r.json():{m:[]}).catch(()=>({m:[]})).then(d=>MD=(d.s||[]).map(x=>({n:x[0],c:'건강기능식품',k:2,t:x[1]||'',amt:x[2]||'',warn:x[3]||'',q:norm(x[0]+' '+(x[4]||''))})).concat((d.m||[]).map(x=>({n:x[0],c:x[1],k:x[2],t:x[3]||'',q:norm(x[0])})))));
 function mdSearch(){const q=norm($('mdName').value),box=$('mdRes');mdSel=mdSel&&mdSel.n===$('mdName').value?mdSel:null;$('mdPick').textContent=!mdSel?'':mdSel.k===2?'건강기능식품 원료'+(mdSel.amt?' · 1일 섭취량 '+mdSel.amt:'')+(mdSel.t?' · '+mdSel.t:'')+(mdSel.warn?' · 주의: '+mdSel.warn:''):mdSel.c+' · '+(mdSel.k?'전문의약품':'일반의약품')+(mdSel.t?' · '+mdSel.t:'');
  if(!q||q.length<2||mdSel){box.hidden=true;$('mdName').setAttribute('aria-expanded','false');return}
  if(!MD){box.hidden=false;box.innerHTML='<p>약 목록을 불러오는 중…</p>';loadMeds().then(mdSearch);return}
