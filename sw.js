@@ -7,7 +7,7 @@ self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.a
 self.addEventListener('fetch',e=>{
  const u=new URL(e.request.url);
  if(e.request.method!=='GET'||u.origin!==location.origin)return;
- if(/\/(p\/\d+\.json|s\/\d+\.webp|foods\.json|exercises\.json|guide(_ko)?\.json)$/.test(u.pathname)){
+ if(/\/(p\/\d+\.json|s\/\d+\.webp|foods\.json|meds\.json|exercises\.json|guide(_ko)?\.json)$/.test(u.pathname)){
   e.respondWith(caches.open(DATA).then(c=>c.match(e.request).then(r=>r||fetch(e.request).then(n=>{if(n.ok)c.put(e.request,n.clone());return n}))));
  }else{
   e.respondWith(fetch(e.request,{cache:'no-cache'}).then(n=>{if(n.ok){const cl=n.clone();caches.open(APP).then(c=>c.put(e.request,cl))}return n})

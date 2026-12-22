@@ -129,6 +129,13 @@ body.dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .kgoal .kb{height:14px;border:2px solid var(--px-line);background:var(--px-soft);margin:8px 0 6px}.kgoal .kb i{display:block;height:100%;background:var(--px-grn)}.kgoal .kb i.over{background:var(--px-red)}
 .kgoal p{margin:0;font-size:14px;color:var(--mut)}.kgoal p b{color:var(--ink)}
 .ktop{margin-bottom:6px}
+.mdSlots{border:0;padding:0;margin:12px 0 0}.mdSlots legend{font-size:14px;color:var(--mut);padding:0;margin-bottom:6px}
+.mdSlots .chips button[aria-pressed=true]{background:var(--px-hi)}
+.mdg{margin:0 0 14px}.mdg h3{font-size:15px;margin:0 0 6px;display:flex;justify-content:space-between}.mdg h3 small{color:var(--mut);font-weight:400}
+.mdr{display:flex;align-items:center;gap:10px;padding:8px 10px;border:2px solid var(--px-line);background:var(--px-bg);margin-bottom:6px}
+.mdr.on{background:color-mix(in srgb,var(--px-grn) 18%,var(--px-bg))}.mdr.on .ck{background:var(--px-grn)}
+.mdr div{flex:1;min-width:0}.mdr b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mdr small{color:var(--mut);font-size:13px}
+.mdl{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.mdl>div{flex:1;min-width:0}.mdl small{display:block;color:var(--mut);font-size:13px}
 .steps{border:3px solid var(--px-line);box-shadow:4px 4px 0 var(--px-line);background:var(--px-bg);padding:10px 14px 4px;margin:0 0 18px}
 .steps .sth{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.steps .sth label{font-weight:700;margin:0}.steps .sth small{color:var(--mut);font-size:14px}
 .stRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:6px}.stRow .btn{padding:0 16px}
@@ -409,7 +416,7 @@ nav a .pxi svg{width:18px;height:18px}
    <div><small>체중</small><b id="sWt">–<span>kg</span></b></div>
   </div>
   <nav id="tabs">
-   <a href="#workout">운동</a><a href="#water">물</a><a href="#meal">식단</a><a href="#body">인바디</a><a href="#history">기록</a><a href="#band">밴드</a>
+   <a href="#workout">운동</a><a href="#water">물</a><a href="#med">약</a><a href="#meal">식단</a><a href="#body">인바디</a><a href="#history">기록</a><a href="#band">밴드</a>
   </nav>
  </div>
 </header>
@@ -532,6 +539,34 @@ nav a .pxi svg{width:18px;height:18px}
   </div>
  </section>
 
+ <section id="v-med" hidden>
+  <div class="grid2">
+   <div>
+    <h2>오늘 먹을 약</h2>
+    <p class="hint" id="mdSum"></p>
+    <div id="mdToday"></div>
+   </div>
+   <div>
+    <form id="fMed">
+     <h2 id="mdFormT">약 추가</h2>
+     <div><label for="mdName">약 이름</label><div class="clrw"><input id="mdName" placeholder="검색하거나 직접 입력 (예: 타이레놀, 비타민C)" autocomplete="off" required maxlength="60" role="combobox" aria-autocomplete="list" aria-controls="mdRes" aria-expanded="false"></div></div>
+     <div class="res" id="mdRes" role="listbox" aria-label="약 검색 결과" hidden></div>
+     <p class="hint" id="mdPick"></p>
+     <div class="row r2" style="margin-top:4px">
+      <div><label for="mdDose">한 번에 먹는 양</label><input id="mdDose" placeholder="1정" maxlength="20"></div>
+      <div><label for="mdWhen">먹는 때</label><select id="mdWhen"><option value="">상관없음</option><option>식후</option><option>식전</option><option>공복</option><option>식사 중</option></select></div>
+     </div>
+     <fieldset class="mdSlots"><legend>먹는 시간 (여러 개 고를 수 있어요)</legend><div class="chips" id="mdSlots"></div></fieldset>
+     <button class="btn hot full" type="submit" id="mdSave">약 추가</button>
+     <button class="btn g full" type="button" id="mdCancel" hidden>수정 취소</button>
+     <p class="src">약 검색 자료: 식품의약품안전처 의약품 제품 허가정보, 식품안전나라 건강기능식품 품목분류정보 (2026-12-22 기준, 공공누리). 영양제는 비타민 C, 마그네슘처럼 성분 이름으로 찾을 수 있고, 제품 이름은 직접 적어도 돼요. 복용법은 의사·약사의 안내를 따라 주세요.</p>
+    </form>
+    <h2 style="margin-top:22px">내 약</h2>
+    <div id="mdList"></div>
+   </div>
+  </div>
+ </section>
+
  <section id="v-meal" hidden>
   <div class="ktop">
     <div class="kgoal" id="kGoal"></div>
@@ -633,6 +668,7 @@ nav a .pxi svg{width:18px;height:18px}
    <div><h2>최근 14일 운동 볼륨</h2><div class="hbars" id="hVol"></div></div>
    <div><h2>최근 14일 물 섭취</h2><div class="hbars" id="hWater"></div></div>
    <div><h2>최근 14일 걸음 수</h2><div class="hbars" id="hSteps"></div></div>
+   <div><h2>최근 14일 약 챙기기</h2><div class="hbars" id="hMed"></div></div>
   </div>
   <h2 style="margin-top:28px" id="wkTitle">이번 주 부위별 세트</h2>
   <div class="hbars" id="hMus"></div>
@@ -711,7 +747,7 @@ $('exEq').innerHTML=Object.entries(EQ).map(([k,v])=>'<option value="'+k+'">'+v+'
 let days={}, settings={waterGoal:2000}, cur=ymd(new Date()), ready=false, mode='none', db=null, col=null, metric='weight', last=null;
 
 /* ---------- storage ---------- */
-const blank=date=>({date,sets:[],water:[],meals:[],body:null});
+const blank=date=>({date,sets:[],water:[],meals:[],body:null,med:{}});
 const day=k=>days[k]||blank(k);
 const busy={},dirty={};
 async function put(id,obj){
@@ -832,7 +868,7 @@ function render(){syncMy();
  const lb=latestBody(cur);
  $('sWt').innerHTML=(lb?f1(lb.weight):'–')+'<span>kg</span>';
  $('wTitle').textContent=lab+'의 운동';
- renderWork(d);renderRoutines(d);renderWater(d);renderMeal(d);renderFoods();renderBody();renderHist();renderWeek();renderBand();
+ renderWork(d);renderRoutines(d);renderWater(d);renderMed(d);renderMeal(d);renderFoods();renderBody();renderHist();renderWeek();renderBand();
 }
 
 function renderSteps(d){const g=+settings.stepGoal||8000,n=+d.steps||0;
@@ -840,6 +876,23 @@ function renderSteps(d){const g=+settings.stepGoal||8000,n=+d.steps||0;
  if(document.activeElement!==$('stGoal'))$('stGoal').value=g;
  $('stInfo').textContent=(n?fmt(n)+' / ':'목표 ')+fmt(g)+'걸음'+(n>=g?' · 목표 달성!':n?' · '+Math.round(n/g*100)+'%':'');
  $('stBar').style.width=Math.min(100,n/g*100)+'%';$('stBarW').setAttribute('aria-valuenow',n);$('stBarW').setAttribute('aria-valuemax',g)}
+/* ---------- medicines ---------- */
+const MSLOTS=[['am','아침'],['noon','점심'],['pm','저녁'],['bed','자기 전']];
+const medOn=(m,k)=>(!m.from||m.from<=k)&&(!m.end||k<m.end);
+const medsFor=k=>(settings.meds||[]).filter(m=>medOn(m,k));
+const medDoses=k=>medsFor(k).flatMap(m=>(m.slots||[]).map(sl=>m.id+':'+sl));
+function medStat(k){const d=day(k),all=medDoses(k),tk=all.filter(x=>d.med&&d.med[x]);return{all:all.length,done:tk.length}}
+let mdSel=null,mdEdit=null,mdSl=new Set(['am']);
+function renderMed(d){const ms=medsFor(cur),st=medStat(cur);
+ $('mdSum').textContent=ms.length?(st.done+' / '+st.all+'번 챙겼어요'+(st.all&&st.done===st.all?' · 오늘 약 다 먹었어요!':'')):'';
+ $('mdToday').innerHTML=!ms.length?'<div class="empty"><b>등록한 약이 없어요</b>오른쪽에서 챙겨 먹는 약이나 영양제를 추가하면, 날마다 먹을 시간에 맞춰 여기에 나와요.</div>':
+  MSLOTS.map(([sl,lab])=>{const l=ms.filter(m=>(m.slots||[]).includes(sl));if(!l.length)return'';const dn=l.filter(m=>d.med&&d.med[m.id+':'+sl]).length;
+   return '<div class="mdg"><h3>'+lab+'<small>'+dn+'/'+l.length+'</small></h3>'+l.map(m=>{const key=m.id+':'+sl,t=d.med&&d.med[key];
+    return '<div class="mdr'+(t?' on':'')+'"><button type="button" class="ck" data-mdck="'+esc(key)+'" aria-pressed="'+!!t+'" aria-label="'+esc(m.name)+' '+lab+' '+(t?'체크 해제':'먹었어요')+'">'+(t?'✓':'')+'</button><div><b>'+esc(m.name)+'</b><small>'+esc([m.dose,m.when].filter(Boolean).join(' · '))+(t&&t!==1?(m.dose||m.when?' · ':'')+hm(t)+'에 먹음':'')+'</small></div></div>'}).join('')+'</div>'}).join('');
+ const all=(settings.meds||[]).filter(m=>!m.end||m.end>cur);
+ $('mdList').innerHTML=all.length?all.map(m=>'<div class="mdl"><div><b>'+esc(m.name)+'</b><small>'+esc([(m.slots||[]).map(x=>(MSLOTS.find(s=>s[0]===x)||[,''])[1]).join('·'),m.dose,m.when].filter(Boolean).join(' · '))+(m.from>cur?' · '+md(m.from)+'부터':'')+'</small></div><button type="button" class="btn g" data-mded="'+esc(m.id)+'">수정</button><button type="button" class="x" data-mddel="'+esc(m.id)+'" aria-label="'+esc(m.name)+' 그만 먹기">×</button></div>').join(''):'<p class="hint">아직 없어요.</p>';
+ $('mdSlots').innerHTML=MSLOTS.map(([sl,lab])=>'<button type="button" data-mdsl="'+sl+'" aria-pressed="'+mdSl.has(sl)+'">'+lab+'</button>').join('');
+}
 function renderWork(d){
  renderSteps(d);
  const ex=allEx();
@@ -991,6 +1044,7 @@ function renderHist(){
  $('hVol').innerHTML=ks.map((k,i)=>row(k,vs[i],mv,'var(--hot)','kg')).join('');
  $('hWater').innerHTML=ks.map((k,i)=>row(k,ws[i],mw,ws[i]>=goal?'var(--water)':'color-mix(in srgb,var(--water) 55%,transparent)','ml')).join('');
  {const sg=+settings.stepGoal||8000,ss=ks.map(k=>+day(k).steps||0),ms=Math.max(...ss,sg);
+  {const mm=ks.map(medStat);$('hMed').innerHTML=ks.map((k,i)=>{const t=mm[i],dt=parse(k);return '<div class="hb'+(k===cur?' today':'')+'"><span>'+md(k)+' '+WD[dt.getDay()]+'</span><div><i style="width:'+(t.all?t.done/t.all*100:0)+'%;background:'+(t.all&&t.done===t.all?'var(--px-grn)':'color-mix(in srgb,var(--px-grn) 55%,transparent)')+'"></i></div><b>'+(t.all?t.done+'/'+t.all:'–')+'</b></div>'}).join('')}
   $('hSteps').innerHTML=ks.map((k,i)=>row(k,ss[i],ms,ss[i]>=sg?'var(--px-grn)':'color-mix(in srgb,var(--px-grn) 55%,transparent)','보')).join('')}
  const ex=[...allEx().entries()].sort((a,b)=>b[1].n-a[1].n);
  const c0=parse(cur),mon=shift(cur,-((c0.getDay()+6)%7)),wk=[0,1,2,3,4,5,6].map(i=>shift(mon,i));
@@ -1012,7 +1066,7 @@ $('next').onclick=()=>go(shift(cur,1));
 $('today').onclick=()=>go(ymd(new Date()));
 $('day').onchange=e=>{if(e.target.value)go(e.target.value)};
 
-const VIEWS=['workout','water','meal','body','history','band'];
+const VIEWS=['workout','water','med','meal','body','history','band'];
 function route(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'workout';
  VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);
  document.querySelectorAll('#tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));
@@ -1233,6 +1287,30 @@ $('fSteps').onsubmit=e=>{e.preventDefault();const v=$('stIn').value.trim(),n=v==
  edit(cur,d=>{if(n==null)delete d.steps;else d.steps=n},n==null?'걸음 수 기록 삭제':'걸음 수 '+fmt(n)+'걸음 저장')};
 $('stGoalB').onclick=()=>{const g=Math.round(+$('stGoal').value);if(!(g>=1000&&g<=100000))return toast('목표는 1,000~100,000걸음 사이로 적어 주세요');
  setSettings(st=>{st.stepGoal=g},'하루 걸음 목표를 '+fmt(g)+'걸음으로 저장했어요');$('stGoal').closest('details').open=false};
+const MEDV=1;let MD=null,mdP=null,mdHits=[];
+const loadMeds=()=>mdP||(mdP=fetch('meds.json?v='+MEDV).then(r=>r.ok?r.json():{m:[]}).catch(()=>({m:[]})).then(d=>MD=(d.s||[]).map(x=>({n:x[0],c:'건강기능식품',k:2,t:x[1]||'',amt:x[2]||'',warn:x[3]||'',q:norm(x[0])})).concat((d.m||[]).map(x=>({n:x[0],c:x[1],k:x[2],t:x[3]||'',q:norm(x[0])})))));
+function mdSearch(){const q=norm($('mdName').value),box=$('mdRes');mdSel=mdSel&&mdSel.n===$('mdName').value?mdSel:null;$('mdPick').textContent=!mdSel?'':mdSel.k===2?'건강기능식품 원료'+(mdSel.amt?' · 1일 섭취량 '+mdSel.amt:'')+(mdSel.t?' · '+mdSel.t:'')+(mdSel.warn?' · 주의: '+mdSel.warn:''):mdSel.c+' · '+(mdSel.k?'전문의약품':'일반의약품')+(mdSel.t?' · '+mdSel.t:'');
+ if(!q||q.length<2||mdSel){box.hidden=true;$('mdName').setAttribute('aria-expanded','false');return}
+ if(!MD){box.hidden=false;box.innerHTML='<p>약 목록을 불러오는 중…</p>';loadMeds().then(mdSearch);return}
+ const h=[];for(const x of MD){if(x.q.includes(q)){h.push(x);if(h.length>400)break}}
+ const ko=x=>x.k===2?-1:x.k;h.sort((a,b)=>(+b.q.startsWith(q)-+a.q.startsWith(q))||(ko(a)-ko(b))||(a.n.length-b.n.length));mdHits=h.slice(0,40);
+ box.hidden=false;$('mdName').setAttribute('aria-expanded','true');
+ box.innerHTML=mdHits.length?mdHits.map((x,i)=>'<button type="button" role="option" data-mi="'+i+'"><span><b>'+esc(x.n)+'</b><small>'+(x.k===2?esc(x.amt?'1일 '+x.amt+' · ':'')+esc(x.t):esc(x.c)+(x.t?' · '+esc(x.t):''))+'</small></span><i>'+['일반','전문','영양제'][x.k]+'</i></button>').join(''):'<p>목록에 없어요. 이 이름 그대로 추가할 수 있어요.</p>'}
+$('mdName').oninput=mdSearch;$('mdName').onfocus=()=>loadMeds();
+$('mdRes').onclick=e=>{const b=e.target.closest('[data-mi]');if(!b)return;mdSel=mdHits[+b.dataset.mi];$('mdName').value=mdSel.n;mdSearch();$('mdDose').focus()};
+$('mdSlots').onclick=e=>{const b=e.target.closest('[data-mdsl]');if(!b)return;const k=b.dataset.mdsl;mdSl.has(k)?mdSl.delete(k):mdSl.add(k);b.setAttribute('aria-pressed',mdSl.has(k))};
+function mdReset(){mdEdit=null;mdSel=null;$('fMed').reset();mdSl=new Set(['am']);$('mdFormT').textContent='약 추가';$('mdSave').textContent='약 추가';$('mdCancel').hidden=true;$('mdPick').textContent='';$('mdRes').hidden=true}
+$('mdCancel').onclick=()=>{mdReset();render()};
+$('fMed').onsubmit=e=>{e.preventDefault();const name=$('mdName').value.trim();if(!name)return;if(!mdSl.size)return toast('먹는 시간을 하나 이상 골라 주세요');
+ const o={name,dose:$('mdDose').value.trim(),when:$('mdWhen').value,slots:MSLOTS.map(x=>x[0]).filter(x=>mdSl.has(x))},id=mdEdit;
+ setSettings(st=>{st.meds=st.meds||[];if(id)st.meds=st.meds.map(m=>m.id===id?{...m,...o}:m);else st.meds.push({id:uid(),from:cur,...o})},id?name+' 수정했어요':name+' 추가했어요');mdReset();render()};
+$('mdList').onclick=e=>{const ed=e.target.closest('[data-mded]'),dl=e.target.closest('[data-mddel]');
+ if(ed){const m=(settings.meds||[]).find(x=>x.id===ed.dataset.mded);if(!m)return;mdEdit=m.id;mdSel=null;$('mdName').value=m.name;$('mdDose').value=m.dose||'';$('mdWhen').value=m.when||'';mdSl=new Set(m.slots||[]);$('mdFormT').textContent='약 수정';$('mdSave').textContent='수정 저장';$('mdCancel').hidden=false;$('mdPick').textContent='';render();$('mdName').focus()}
+ if(dl){const m=(settings.meds||[]).find(x=>x.id===dl.dataset.mddel);if(!m)return;
+  setSettings(st=>{st.meds=(st.meds||[]).flatMap(x=>x.id!==m.id?[x]:(!x.from||x.from>=cur)?[]:[{...x,end:cur}])},m.name+' 목록에서 뺐어요. 지난 기록은 남아 있어요')}};
+$('mdToday').onclick=e=>{const b=e.target.closest('[data-mdck]');if(!b)return;const key=b.dataset.mdck,on=!(day(cur).med||{})[key];
+ const m=(settings.meds||[]).find(x=>x.id===key.split(':')[0]);
+ edit(cur,d=>{d.med=d.med||{};if(on)d.med[key]=Date.now();else delete d.med[key]},on&&m?m.name+' 먹었어요':null)};
 $('bDel').onclick=()=>edit(cur,d=>{d.body=null},'체성분 기록 삭제');
 $('bSeg').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;metric=b.dataset.k;
  document.querySelectorAll('#bSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawChart()};
@@ -1366,6 +1444,7 @@ $('fWeek').onsubmit=e=>{e.preventDefault();const o={};for(const w of WG){const v
 addEventListener('claude:export',e=>{const rows=[];for(const k of sortedKeys()){const d=days[k];
  DS(d).forEach(s=>rows.push({날짜:k,구분:'운동',내용:s.ex,값:skind(s)==='t'?s.min+'분':s.km!=null?s.km+'km'+(s.min?' '+s.min+'분':''):(s.kg||0)+'kg × '+s.reps}));
  if(d.water.length)rows.push({날짜:k,구분:'물',내용:'',값:water(d)+'ml'});
+ medsFor(k).forEach(m=>(m.slots||[]).forEach(sl=>{const t=d.med&&d.med[m.id+':'+sl];if(t)rows.push({날짜:k,구분:'약',내용:m.name+' ('+MSLOTS.find(x=>x[0]===sl)[1]+')',값:'먹음'})}));
  if(d.steps!=null)rows.push({날짜:k,구분:'걸음',내용:'',값:d.steps+'보'});
  d.meals.forEach(m=>rows.push({날짜:k,구분:'식단 '+m.type,내용:m.name,값:(m.kcal??'')+'kcal'}));
  if(d.body)rows.push({날짜:k,구분:'인바디',내용:'',값:'체중 '+d.body.weight+' / 골격근 '+(d.body.muscle??'-')+' / 체지방률 '+(d.body.fatPct??'-')})}
@@ -1375,7 +1454,7 @@ addEventListener('claude:export',e=>{const rows=[];for(const k of sortedKeys()){
 const arr=v=>Array.isArray(v)?v:[];
 const uni=(a,b)=>{a=arr(a);b=arr(b);const s=new Set(a.map(x=>x&&x.id));return a.concat(b.filter(x=>x&&typeof x==='object'&&!(x.id&&s.has(x.id))))};
 function mergeDay(a,b){if(!a)return{...b,sets:arr(b.sets),water:arr(b.water),meals:arr(b.meals),body:b.body||null};
- return{...a,sets:uni(a.sets,b.sets),water:uni(a.water,b.water),meals:uni(a.meals,b.meals),body:a.body||b.body||null,...(a.steps??b.steps)!=null?{steps:a.steps??b.steps}:{}}}
+ return{...a,med:{...(b.med||{}),...(a.med||{})},sets:uni(a.sets,b.sets),water:uni(a.water,b.water),meals:uni(a.meals,b.meals),body:a.body||b.body||null,...(a.steps??b.steps)!=null?{steps:a.steps??b.steps}:{}}}
 function mergeSettings(a,b){if(!a.kind)return{...a,...b,foods:arr(b.foods),routines:arr(b.routines),kind:'settings'};
  const o={...b,...a,foods:uni(a.foods,b.foods),routines:uni(a.routines,b.routines),myEx:uni(a.myEx,b.myEx),exMode:{...(b.exMode||{}),...(a.exMode||{})},kind:'settings'};if(!a.weekly&&b.weekly)o.weekly=b.weekly;return o}
 function importDocs(list){if(!ready)return 0;let n=0;
@@ -1440,7 +1519,8 @@ if('serviceWorker'in navigator&&!window.claude&&location.protocol==='https:'){co
  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})}
 
 
-const PXI={flame:['...o....','..oro...','..orro..','.orrrro.','orryyrro','oryyyyro','.oryyro.','..oooo..'],
+const PXI={pill:['........','...oooo.','..owwwro','.owwwrro','owwwrrro','owwwrro.','.oooro..','..ooo...'],
+ flame:['...o....','..oro...','..orro..','.orrrro.','orryyrro','oryyyyro','.oryyro.','..oooo..'],
  drop:['...oo...','..obbo..','..obbo..','.obbbbo.','obwbbbbo','obwbbbbo','.obbbbo.','..oooo..'],
  rice:['..oooo..','.owwwwo.','owwwwwwo','oooooooo','obbbbbbo','.obbbbo.','..oooo..','........'],
  heart:['.oo..oo.','orrooKro','orrrrrro','orwrrrro','.orrrro.','..orro..','...oo...','........'],
@@ -1451,7 +1531,7 @@ const PXI={flame:['...o....','..oro...','..orro..','.orrrro.','orryyrro','oryyyy
 const PXC={o:'#283048',y:'#F8C838',w:'#FFFFFF',K:'#B07838',r:'#E84848',b:'#58A8F0',g:'#58C058'};
 function pxi(name){const rows=PXI[name];let o='';rows.forEach((r,y)=>{let x=0;while(x<8){const c=r[x];if(c==='.'){x++;continue}let n=1;while(x+n<8&&r[x+n]===c)n++;o+='<rect x="'+x+'" y="'+y+'" width="'+n+'" height="1" fill="'+PXC[c]+'"/>';x+=n}});
  return '<span class="pxi" aria-hidden="true"><svg viewBox="0 0 8 8" shape-rendering="crispEdges">'+o+'</svg></span>'}
-{const TI={workout:'flame',water:'drop',meal:'rice',body:'heart',history:'book',band:'guitar'};
+{const TI={workout:'flame',water:'drop',med:'pill',meal:'rice',body:'heart',history:'book',band:'guitar'};
  document.querySelectorAll('#tabs a').forEach(a=>{const k=a.getAttribute('href').slice(1);if(TI[k])a.insertAdjacentHTML('afterbegin',pxi(TI[k]))});
  document.querySelector('h1').insertAdjacentHTML('afterbegin',pxi('star'))}
 
@@ -1757,8 +1837,9 @@ function memberPreview(B,M,eq){return personL(M,eq||outfitOf(B,M),'').svg(0,0)}
 /* ---------- 록밴드 키우기: 기록으로 코인을 모아 멤버를 고용하고, 실제 모델 장비를 모으고, 페스티벌 팔찌를 수집해요 ---------- */
 function dayCoin(d){const g=+settings.waterGoal||2000,s=DS(d).length,w=water(d);
  const tm=DS(d).reduce((a,x)=>a+(skind(x)==='t'?+x.min||0:0),0);
- return{set:s*2,work:s?10:0,run:Math.min(100,Math.floor(dayKm(d)*5)),time:Math.min(60,Math.floor(tm/10)*5),water:Math.min(10,Math.floor(Math.min(w,g)/250))+(w>=g?5:0),meal:Math.min(6,d.meals.length)*2,body:d.body&&d.body.weight?5:0,step:Math.min(15,Math.floor((+d.steps||0)/1000))+((+d.steps||0)>=(+settings.stepGoal||8000)?5:0)}}
-const sumC=o=>o.set+o.work+o.run+(o.time||0)+o.water+o.meal+o.body+(o.step||0);
+ return{set:s*2,work:s?10:0,run:Math.min(100,Math.floor(dayKm(d)*5)),time:Math.min(60,Math.floor(tm/10)*5),water:Math.min(10,Math.floor(Math.min(w,g)/250))+(w>=g?5:0),meal:Math.min(6,d.meals.length)*2,body:d.body&&d.body.weight?5:0,step:Math.min(15,Math.floor((+d.steps||0)/1000))+((+d.steps||0)>=(+settings.stepGoal||8000)?5:0),med:d.date?medCoin(d):0}}
+function medCoin(d){const all=medDoses(d.date),n=all.filter(x=>d.med&&d.med[x]).length;return Math.min(6,n)+(all.length&&n===all.length?3:0)}
+const sumC=o=>o.set+o.work+o.run+(o.time||0)+o.water+o.meal+o.body+(o.step||0)+(o.med||0);
 const coinEarned=()=>Object.values(days).reduce((a,d)=>a+sumC(dayCoin(d)),0);
 const wItem=id=>{for(const k in WARD)if(WARD[k][id])return[k,WARD[k][id]];return[]};
 const OLDC={hire:{vocal:0,guitar:40,bass:80,drum:150,keys:250},up:[0,50,120,250,500],amp:[0,30,80,180,350,600],pa:[0,60,150,300,550],light:[0,40,100,220,450],venue:[0,80,250,600,1100,2000],ped:{tuner:15,od:40,dist:60,chorus:80,delay:100,reverb:120,wah:150}};
@@ -1811,7 +1892,7 @@ const PANELS={
  mem:st=>{const B=st.B;return '<h2>멤버</h2>'+MEM.map(M=>{const hired=B.m[M.k];const sl=SLOT_OF[M.k][0],cur=hired?(eqOf(B,sl)||GI[GL.find(g=>g[1]===sl&&!g[3])[0]]).n:'';
   return '<div class="shr"><span class="prv"><svg viewBox="2 0 28 24" width="56" height="48" shape-rendering="crispEdges">'+memberPreview(B,M)+'</svg></span><div class="sht"><b>'+M.n+(M.k==='vocal'?' (리더)':' 세션')+'</b><small>'+(hired?esc(cur)+(M.k==='drum'?' · 파트 '+items('part').filter(p=>B.own[p.id]).length+'/'+items('part').length:''):M.k==='drum'?'킥 드럼 하나로 시작해서 파트를 하나씩 더해요':'고용하면 연습용 악기를 들고 와요')+'</small></div>'+(hired?'<span class="max on">함께하는 중</span>':coinB(M.hire,st.coins>=M.hire,'data-buy="m:'+M.k+'"'))+'</div>'}).join('')},
  inst:st=>{const B=st.B,hired=MEM.filter(M=>B.m[M.k]);if(!B.m[bandSub])bandSub='vocal';
-  return '<h2>악기</h2>'+segH(hired.map(M=>[M.k,M.n]),bandSub,'data-sub')+SLOT_OF[bandSub].map(sl=>(bandSub==='drum'?'<h3>'+SLOTS[sl]+'</h3>':'')+items(sl).map(it=>itemRow(it,st)).join('')).join('')+(hired.length<MEM.length?'<p class="hint">세션을 고용하면 그 멤버의 악기도 살 수 있어요.</p>':'')},
+  return '<h2>악기</h2>'+segH(hired.map(M=>[M.k,M.n]),bandSub,'data-sub')+SLOT_OF[bandSub].map(sl=>(bandSub==='drum'?'<h3>'+MSLOTS[sl]+'</h3>':'')+items(sl).map(it=>itemRow(it,st)).join('')).join('')+(hired.length<MEM.length?'<p class="hint">세션을 고용하면 그 멤버의 악기도 살 수 있어요.</p>':'')},
  amp:st=>{const B=st.B;return '<h2>기타 앰프</h2>'+(B.m.guitar?items('amp').map(it=>itemRow(it,st)).join(''):'<p class="hint">기타 세션을 고용하면 살 수 있어요.</p>')+
   '<h2 style="margin-top:20px">베이스 앰프</h2>'+(B.m.bass?items('bamp').map(it=>itemRow(it,st)).join(''):'<p class="hint">베이스 세션을 고용하면 살 수 있어요.</p>')+
   '<h2 style="margin-top:20px">페달보드</h2><p class="hint" style="margin-top:0">산 페달은 모두 기타 앞 페달보드에 놓여요. 무대에는 9개까지 보여요.</p>'+(B.m.guitar?items('ped').map(it=>itemRow(it,st)).join(''):'<p class="hint">기타 세션을 고용하면 살 수 있어요.</p>')},
@@ -1835,7 +1916,7 @@ function renderBand(){if(!$('bPanel'))return;const st=bandStat(),B=st.B;
  $('bCat').innerHTML=CATS.map(([k,n])=>'<button type="button" data-cat="'+k+'" aria-pressed="'+(k===bandCat)+'">'+n+'</button>').join('');
  $('bPanel').innerHTML=PANELS[bandCat](st);
  const td=dayCoin(day(ymd(new Date())));
- $('bRules').innerHTML=[['세트 1개마다','+2'],['운동한 날 보너스','+10'],['러닝머신 등 유산소 1km마다 (하루 20km까지)','+5'],['요가·발레 등 시간 기록 10분마다 (하루 120분까지)','+5'],['물 250ml마다 (목표까지)','+1'],['물 목표 달성','+5'],['식단 1개마다 (하루 6개까지)','+2'],['걸음 1,000보마다 (하루 15,000보까지)','+1'],['걸음 목표 달성','+5'],['체중 기록','+5']].map(r=>'<li><span>'+r[0]+'</span><b>'+r[1]+'</b></li>').join('')+'<li><span>오늘 모은 코인</span><b>'+sumC(td)+'</b></li>';
+ $('bRules').innerHTML=[['세트 1개마다','+2'],['운동한 날 보너스','+10'],['러닝머신 등 유산소 1km마다 (하루 20km까지)','+5'],['요가·발레 등 시간 기록 10분마다 (하루 120분까지)','+5'],['물 250ml마다 (목표까지)','+1'],['물 목표 달성','+5'],['식단 1개마다 (하루 6개까지)','+2'],['걸음 1,000보마다 (하루 15,000보까지)','+1'],['걸음 목표 달성','+5'],['약 1번 챙길 때마다 (하루 6번까지)','+1'],['그날 약 모두 챙기기','+3'],['체중 기록','+5']].map(r=>'<li><span>'+r[0]+'</span><b>'+r[1]+'</b></li>').join('')+'<li><span>오늘 모은 코인</span><b>'+sumC(td)+'</b></li>';
  if(document.activeElement!==$('bName'))$('bName').value=B.name||'';
  if(location.hash==='#band')drawStage()}
 function bandBuy(spec){const st=bandStat(),B=st.B,p=spec.split(':'),t=p[0];let cost=0,msg='',say='',kind='buy';
