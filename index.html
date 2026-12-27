@@ -1192,10 +1192,13 @@ var REST=[[0,'끔'],[30,'30초'],[60,'1분'],[90,'1분 30초'],[120,'2분'],[180
 function restTxt(t){return (t>=60?Math.floor(t/60)+'분':'')+(t%60?(t>=60?' ':'')+(t%60)+'초':'')}
 function restSec(){const v=settings.rest;return typeof v==='number'?v:90}
 let rEnd=+localStorage.getItem('restEnd')||0,rTot=+localStorage.getItem('restTot')||0,rInt=0,rDoneT=0,actx=null;
+// 휴식 알림음이 이미 듣고 있던 음악을 멈추지 않게: 다른 소리와 섞이는 'ambient'로 둬요 (iPhone Safari 17 이상)
+function aSess(){try{if(navigator.audioSession&&navigator.audioSession.type!=='ambient')navigator.audioSession.type='ambient'}catch(_){}}aSess();
+function aCtx(){aSess();try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch(_){}return actx}
 const mmss=t=>{t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 function renderRestSeg(){const v=restSec();$('restSeg').innerHTML=REST.map(([k,l])=>'<button type="button" data-rest="'+k+'" aria-pressed="'+(k===v)+'">'+l+'</button>').join('');$('restGo').textContent=v?'지금 시작':'1분 30초 시작'}
-function beep(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime;[0,.25,.5].forEach((o,i)=>{const g=actx.createGain(),os=actx.createOscillator();os.type='square';os.frequency.value=i<2?660:990;g.gain.setValueAtTime(.08,t+o);g.gain.exponentialRampToValueAtTime(.001,t+o+.2);os.connect(g);g.connect(actx.destination);os.start(t+o);os.stop(t+o+.22)})}catch(_){}}
-function restStart(sec){if(!(sec>0))return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(_){}
+function beep(){try{if(!aCtx())return;if(actx.state==='suspended')actx.resume();const t=actx.currentTime;[0,.25,.5].forEach((o,i)=>{const g=actx.createGain(),os=actx.createOscillator();os.type='square';os.frequency.value=i<2?660:990;g.gain.setValueAtTime(.08,t+o);g.gain.exponentialRampToValueAtTime(.001,t+o+.2);os.connect(g);g.connect(actx.destination);os.start(t+o);os.stop(t+o+.22)})}catch(_){}}
+function restStart(sec){if(!(sec>0))return;try{if(aCtx())actx.resume()}catch(_){}
  rTot=sec;rEnd=Date.now()+sec*1000;rDoneT=0;localStorage.setItem('restEnd',rEnd);localStorage.setItem('restTot',rTot);restTick();clearInterval(rInt);rInt=setInterval(restTick,250)}
 function restStop(){rEnd=0;rDoneT=0;localStorage.removeItem('restEnd');clearInterval(rInt);$('rest').hidden=true;$('rest').classList.remove('over');document.body.classList.remove('resting')}
 const restAuto=sec=>restStart(restSec()?(+sec||restSec()):0);
@@ -1207,7 +1210,7 @@ function restTick(){if(!rEnd)return restStop();const left=(rEnd-Date.now())/1000
 $('restSeg').onclick=e=>{const b=e.target.closest('[data-rest]');if(!b)return;const v=+b.dataset.rest;setSettings(st=>{st.rest=v},v?'세트를 마치면 '+REST.find(x=>x[0]===v)[1]+' 휴식 타이머가 시작돼요':'휴식 타이머를 껐어요');renderRestSeg()};
 $('restGo').onclick=()=>restStart(restSec()||90);
 $('rest').onclick=e=>{const b=e.target.closest('[data-rs]');if(b){if(rDoneT){restStart(Math.max(15,+b.dataset.rs));return}rEnd=Math.max(Date.now()+1000,rEnd+(+b.dataset.rs)*1000);rTot=Math.max(rTot,(rEnd-Date.now())/1000);localStorage.setItem('restEnd',rEnd);localStorage.setItem('restTot',rTot);restTick();return}if(e.target.closest('#restX'))restStop()};
-if(rEnd&&rEnd>Date.now()-300000){rDoneT=rEnd<Date.now()?1:0;restTick();rInt=setInterval(restTick,250)}else restStop();
+if(rEnd&&rEnd>Date.now()-300000){rDoneT=rEnd<=Date.now()+1500?1:0;restTick();rInt=setInterval(restTick,250)}else restStop();
 function linkSpd(sp,mi,km){const g=i=>parseFloat($(i).value)||0;
  const fromSp=()=>{const a=g(sp),m=g(mi);if(a>0&&m>0)$(km).value=Math.round(a*m/60*100)/100};
  $(sp).addEventListener('input',fromSp);$(mi).addEventListener('input',()=>{if(g(sp)>0)fromSp();else if(g(km)>0&&g(mi)>0)$(sp).value=Math.round(g(km)/(g(mi)/60)*10)/10});
