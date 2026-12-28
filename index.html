@@ -139,6 +139,7 @@ body.dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .mdl{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.mdl>div{flex:1;min-width:0}.mdl small{display:block;color:var(--mut);font-size:13px}
 .steps{border:3px solid var(--px-line);box-shadow:4px 4px 0 var(--px-line);background:var(--px-bg);padding:10px 14px 4px;margin:0 0 18px}
 .steps .sth{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.steps .sth label{font-weight:700;margin:0}.steps .sth small{color:var(--mut);font-size:14px}
+.wtRow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;gap:8px;align-items:end;margin-top:6px}.wtRow label{font-size:13px;color:var(--mut);margin:0}.wtRow span{padding-bottom:10px}.wtRow .btn{padding:0 16px}.wtB{display:flex;gap:8px;margin:8px 0 8px}.wtB .btn{height:38px;font-size:14px}.wtB [hidden]{display:none}
 .stRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:6px}.stRow .btn{padding:0 16px}
 .steps .kb{height:14px;border:2px solid var(--px-line);background:var(--px-soft);margin:10px 0 4px}.steps .kb i{display:block;height:100%;background:var(--px-grn)}
 .steps .kset{margin:0 0 6px}.kset{margin:0 0 18px}.kset summary{cursor:pointer;font-size:14px;color:var(--mut);padding:4px 0}.kset form{margin-top:6px}
@@ -445,6 +446,11 @@ nav a .pxi svg{width:18px;height:18px}
      <div class="stRow"><input id="stIn" type="number" inputmode="numeric" min="0" max="200000" step="1" placeholder="건강 앱에서 본 걸음 수 (예: 8234)"><button class="btn hot" type="submit">저장</button></div>
      <div class="kb" role="progressbar" aria-label="걸음 수 목표 대비" id="stBarW"><i id="stBar"></i></div>
      <details class="kset"><summary>걸음 목표 바꾸기</summary><div class="stRow"><input id="stGoal" type="number" inputmode="numeric" min="1000" max="100000" step="500" aria-label="하루 걸음 목표"><button class="btn g" type="button" id="stGoalB">목표 저장</button></div></details>
+    </form>
+    <form class="steps" id="fWt">
+     <div class="sth"><label for="wtS">운동 시간</label><small id="wtInfo"></small></div>
+     <div class="wtRow"><label>시작<input id="wtS" type="time"></label><span aria-hidden="true">~</span><label>끝<input id="wtE" type="time"></label><button class="btn hot" type="submit">저장</button></div>
+     <div class="wtB"><button class="btn g" type="button" id="wtNow"></button><button class="btn g" type="button" id="wtDel">지우기</button></div>
     </form>
   <div class="grid2">
    <form id="fWork">
@@ -876,7 +882,18 @@ function render(){syncMy();
  renderWork(d);renderRoutines(d);renderWater(d);renderMed(d);renderMeal(d);renderFoods();renderBody();renderHist();renderWeek();renderBand();
 }
 
-function renderSteps(d){const g=+settings.stepGoal||8000,n=+d.steps||0;
+/* 운동 시간: 시작·끝 시각을 직접 기록 (d.wt={s,e} 하루 중 분). 없으면 세트 체크 시각으로 추정 */
+const toHM=m=>pad(Math.floor(m/60)%24)+':'+pad(m%60),fromHM=v=>{const m=/^(\d\d):(\d\d)/.exec(v||'');return m?+m[1]*60+ +m[2]:null};
+const nowM=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
+const durTxt=m=>m>=60?Math.floor(m/60)+'시간'+(m%60?' '+Math.round(m%60)+'분':''):Math.round(m)+'분';
+function wtMin(d,k){const w=d.wt;if(!w||w.s==null)return null;if(w.e!=null)return (w.e-w.s+1440)%1440||1440;return k===ymd(new Date())?(nowM()-w.s+1440)%1440:null}
+function renderWt(d){const w=d.wt||{},m=wtMin(d,cur),auto=wkTime(d),today=cur===ymd(new Date());
+ if(document.activeElement!==$('wtS'))$('wtS').value=w.s!=null?toHM(w.s):'';
+ if(document.activeElement!==$('wtE'))$('wtE').value=w.e!=null?toHM(w.e):'';
+ $('wtInfo').textContent=w.s!=null&&w.e==null?(m!=null?'운동 중 · '+durTxt(m)+' 지남':'끝 시각을 넣어 주세요'):m!=null?durTxt(m):auto?'세트 체크 시각으로 추정: 약 '+durTxt(auto):'시작·끝 시각을 넣거나 버튼을 눌러요';
+ const nb=$('wtNow');nb.hidden=!today||(w.s!=null&&w.e!=null);nb.textContent=w.s==null?'지금 운동 시작':'지금 운동 끝';$('wtDel').hidden=w.s==null&&w.e==null}
+setInterval(()=>{const d=days[cur];if(d&&d.wt&&d.wt.s!=null&&d.wt.e==null&&!document.hidden)renderWt(d)},30000);
+function renderSteps(d){renderWt(d);const g=+settings.stepGoal||8000,n=+d.steps||0;
  if(document.activeElement!==$('stIn'))$('stIn').value=d.steps??'';
  if(document.activeElement!==$('stGoal'))$('stGoal').value=g;
  $('stInfo').textContent=(n?fmt(n)+' / ':'목표 ')+fmt(g)+'걸음'+(n>=g?' · 목표 달성!':n?' · '+Math.round(n/g*100)+'%':'');
@@ -1290,6 +1307,12 @@ $('fBody').onsubmit=e=>{e.preventDefault();const w=num('bW');if(!w)return;
  edit(cur,d=>{d.body=b},'체성분 저장');document.activeElement.blur();render()};
 $('fKcal').onsubmit=e=>{e.preventDefault();const k={goal:$('kGo').value,act:+$('kAct').value,h:num('kH'),by:num('kBy'),sx:$('kSx').value,man:num('kMan')};
  setSettings(st=>{st.kcal=k},'목표 칼로리 설정을 저장했어요');document.activeElement.blur();$('kSet').open=false;render()};
+$('fWt').onsubmit=e=>{e.preventDefault();const s0=fromHM($('wtS').value),e0=fromHM($('wtE').value);
+ if(s0==null&&e0==null)return toast('시작 시각을 넣어 주세요');if(s0==null)return toast('시작 시각도 넣어 주세요');
+ document.activeElement.blur();edit(cur,d=>{d.wt={s:s0,...(e0!=null?{e:e0}:{})}},e0!=null?'운동 시간 '+durTxt((e0-s0+1440)%1440||1440)+' 저장':'운동 시작 '+toHM(s0)+' 저장')};
+$('wtNow').onclick=()=>{const w=day(cur).wt||{},n=nowM();
+ if(w.s==null)edit(cur,d=>{d.wt={s:n}},'운동 시작! '+toHM(n));else edit(cur,d=>{d.wt={s:w.s,e:n}},'운동 끝! '+durTxt((n-w.s+1440)%1440||1440)+' 운동했어요')};
+$('wtDel').onclick=()=>edit(cur,d=>{delete d.wt},'운동 시간 기록 삭제');
 $('fSteps').onsubmit=e=>{e.preventDefault();const v=$('stIn').value.trim(),n=v===''?null:Math.round(+v);if(n!=null&&!(n>=0&&n<=200000))return toast('걸음 수를 다시 확인해 주세요');
  const d0=day(cur);if((d0.steps??null)===n)return;document.activeElement.blur();
  edit(cur,d=>{if(n==null)delete d.steps;else d.steps=n},n==null?'걸음 수 기록 삭제':'걸음 수 '+fmt(n)+'걸음 저장')};
@@ -1454,6 +1477,7 @@ addEventListener('claude:export',e=>{const rows=[];for(const k of sortedKeys()){
  if(d.water.length)rows.push({날짜:k,구분:'물',내용:'',값:water(d)+'ml'});
  medsFor(k).forEach(m=>(m.slots||[]).forEach(sl=>{const t=d.med&&d.med[m.id+':'+sl];if(t)rows.push({날짜:k,구분:'약',내용:m.name+' ('+MSLOTS.find(x=>x[0]===sl)[1]+')',값:'먹음'})}));
  if(d.steps!=null)rows.push({날짜:k,구분:'걸음',내용:'',값:d.steps+'보'});
+ if(d.wt&&d.wt.s!=null&&d.wt.e!=null)rows.push({날짜:k,구분:'운동 시간',내용:toHM(d.wt.s)+'~'+toHM(d.wt.e),값:((d.wt.e-d.wt.s+1440)%1440||1440)+'분'});
  d.meals.forEach(m=>rows.push({날짜:k,구분:'식단 '+m.type,내용:m.name,값:(m.kcal??'')+'kcal'}));
  if(d.body)rows.push({날짜:k,구분:'인바디',내용:'',값:'체중 '+d.body.weight+' / 골격근 '+(d.body.muscle??'-')+' / 체지방률 '+(d.body.fatPct??'-')})}
  e.detail.setRows('main',rows)});
@@ -1462,7 +1486,7 @@ addEventListener('claude:export',e=>{const rows=[];for(const k of sortedKeys()){
 const arr=v=>Array.isArray(v)?v:[];
 const uni=(a,b)=>{a=arr(a);b=arr(b);const s=new Set(a.map(x=>x&&x.id));return a.concat(b.filter(x=>x&&typeof x==='object'&&!(x.id&&s.has(x.id))))};
 function mergeDay(a,b){if(!a)return{...b,sets:arr(b.sets),water:arr(b.water),meals:arr(b.meals),body:b.body||null};
- return{...a,med:{...(b.med||{}),...(a.med||{})},sets:uni(a.sets,b.sets),water:uni(a.water,b.water),meals:uni(a.meals,b.meals),body:a.body||b.body||null,...(a.steps??b.steps)!=null?{steps:a.steps??b.steps}:{}}}
+ return{...a,med:{...(b.med||{}),...(a.med||{})},sets:uni(a.sets,b.sets),water:uni(a.water,b.water),meals:uni(a.meals,b.meals),body:a.body||b.body||null,...(a.steps??b.steps)!=null?{steps:a.steps??b.steps}:{},...(a.wt||b.wt)?{wt:a.wt||b.wt}:{}}}
 function mergeSettings(a,b){if(!a.kind)return{...a,...b,foods:arr(b.foods),routines:arr(b.routines),kind:'settings'};
  const o={...b,...a,foods:uni(a.foods,b.foods),routines:uni(a.routines,b.routines),myEx:uni(a.myEx,b.myEx),exMode:{...(b.exMode||{}),...(a.exMode||{})},kind:'settings'};if(!a.weekly&&b.weekly)o.weekly=b.weekly;return o}
 function importDocs(list){if(!ready)return 0;let n=0;
@@ -1874,12 +1898,12 @@ async function drawCard(k,dark){const d=day(k),rows=cardRows(d),W=1080,P=64;
  const dt=parse(k);let y=P;
  box(P,y,W-P*2,150,C.soft);x.fillStyle=HI;x.fillRect(P,y,18,150);
  tx((dt.getMonth()+1)+'월 '+dt.getDate()+'일 ('+WD[dt.getDay()]+')',P+50,y+70,F(52,1),C.ink);
- tx(dt.getFullYear()+' · 오늘의 운동 기록',P+50,y+118,F(26),C.mut);
+ tx(dt.getFullYear()+' · 오늘의 운동 기록'+(d.wt&&d.wt.s!=null&&d.wt.e!=null?' · '+toHM(d.wt.s)+'~'+toHM(d.wt.e):''),P+50,y+118,F(26),C.mut);
  // 덤벨 아이콘
  const ix=W-P-150,iy=y+52,b=8;x.fillStyle=C.ink;[[0,1,2,5],[2,0,2,7],[4,2.5,10,2],[14,0,2,7],[16,1,2,5]].forEach(([a,c,w,h])=>x.fillRect(ix+a*b,iy+c*b,w*b,h*b));
  y+=150+40;
  // 숫자 타일
- const tm=wkTime(d),km=DS(d).reduce((a,s)=>a+(+s.km||0),0),tiles=[['운동 시간',tm?(tm>=60?Math.floor(tm/60)+'시간 '+Math.round(tm%60)+'분':Math.round(tm)+'분'):'–',RED],['세트',fmt(DS(d).length)+'세트',BLU],[km?'거리':'볼륨',km?f1(km)+'km':fmt(vol(d))+'kg',GRN]];
+ const tm=wtMin(d,k)??wkTime(d),km=DS(d).reduce((a,s)=>a+(+s.km||0),0),tiles=[['운동 시간',tm?(tm>=60?Math.floor(tm/60)+'시간 '+Math.round(tm%60)+'분':Math.round(tm)+'분'):'–',RED],['세트',fmt(DS(d).length)+'세트',BLU],[km?'거리':'볼륨',km?f1(km)+'km':fmt(vol(d))+'kg',GRN]];
  if(km&&vol(d))tiles[1]=['볼륨',fmt(vol(d))+'kg',BLU];
  if(+d.steps)tiles.push(['걸음',fmt(+d.steps),HI]);
  const n=tiles.length,gap=28,tw=(W-P*2-gap*(n-1))/n;
