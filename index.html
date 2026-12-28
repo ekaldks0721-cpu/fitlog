@@ -84,6 +84,7 @@ input,select{width:100%;height:46px;border:1px solid var(--line);border-radius:1
 dialog{border:0;border-radius:20px;padding:0;width:min(640px,94vw);max-height:90vh;background:var(--card);color:var(--ink)}
 dialog::backdrop{background:rgba(10,12,30,.55)}
 .dlg{padding:18px 20px 22px}
+.wHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.wHead h2{margin:0}.wHead .btn{height:38px}.cImg{display:block;width:100%;height:auto;margin:12px 0;border:3px solid var(--px-line);image-rendering:auto}#cTheme{margin-top:10px}
 .dlgh{display:flex;justify-content:space-between;align-items:start;gap:10px}
 .dlgh small{display:block;color:var(--mut);font-size:14px}
 .mb{display:grid;grid-template-columns:5.5em minmax(0,1fr) 9.5em;gap:10px;align-items:center;font-size:14px;font-variant-numeric:tabular-nums}
@@ -485,7 +486,7 @@ nav a .pxi svg{width:18px;height:18px}
      <div id="rtPre"></div><div id="rtList"></div>
      <form id="fRt" class="rtf"><input id="rtName" placeholder="루틴 이름 (예: 가슴·삼두 데이)" autocomplete="off" maxlength="30" aria-label="루틴 이름"><button class="btn g" type="submit">이 날 운동을 루틴으로 저장</button></form>
     </div>
-    <h2 id="wTitle">오늘의 운동</h2>
+    <div class="wHead"><h2 id="wTitle">오늘의 운동</h2><button class="btn g" type="button" id="cardB">운동 카드 만들기</button></div>
     <div id="workList"></div>
    </div>
   </div>
@@ -512,6 +513,10 @@ nav a .pxi svg{width:18px;height:18px}
    <button class="btn hot full" type="submit" style="margin-top:14px">저장</button>
   </form>
  </div></dialog>
+ <dialog id="cDlg" aria-labelledby="cTitle"><div class="dlg"><div class="dlgh"><div><h2 id="cTitle" style="margin:0">운동 카드</h2><small>체크한 세트만 들어가요. 이미지로 저장하거나 공유할 수 있어요.</small></div><button class="x" type="button" id="cClose" aria-label="닫기">×</button></div>
+  <div class="seg" id="cTheme" role="group" aria-label="카드 색"><button type="button" data-ct="0" aria-pressed="true">밝게</button><button type="button" data-ct="1" aria-pressed="false">어둡게</button></div>
+  <img id="cImg" alt="오늘 운동 기록 카드" class="cImg">
+  <div class="lgBtns"><button class="btn hot" type="button" id="cShare">공유하기</button><button class="btn g" type="button" id="cSave">이미지 저장</button></div></div></dialog>
  <dialog id="gDlg" aria-labelledby="gTitle"><div class="dlg"><div class="dlgh"><div><h2 id="gTitle" style="margin:0"></h2><small id="gSub"></small></div><button class="x" type="button" id="gClose" aria-label="닫기">×</button></div><p class="info" id="gInfo"></p><div id="gBody"></div></div></dialog>
 
  <section id="v-water" hidden>
@@ -764,15 +769,15 @@ function edit(k,fn,msg){
  if(!ready){setStatus('아직 기록을 불러오는 중이에요. 잠시 후 다시 시도해 주세요.');return}
  const before=JSON.stringify(day(k));
  const c0=coinEarned(),d=JSON.parse(before);fn(d);days[k]=d;saveDay(k);render();
- if(msg){const g=coinEarned()-c0;last={k,before};toast(msg+(g>0?' · +'+g+'코인':''));if(g>0)bandSay(pickR(['+'+g+'코인! 다음 장비 가자!','좋아, 연습 끝!','오늘도 성장 중!']))}
+ if(msg){const g=coinEarned()-c0;last={k,before};toast(msg+(g>0?' · +'+g+'코인':''),1);if(g>0)bandSay(pickR(['+'+g+'코인! 다음 장비 가자!','좋아, 연습 끝!','오늘도 성장 중!']))}
 }
 function setSettings(fn,msg){
  if(!ready){setStatus('아직 기록을 불러오는 중이에요. 잠시 후 다시 시도해 주세요.');return}
  const before=JSON.stringify(settings),st=JSON.parse(before);fn(st);st.kind='settings';settings=st;put('settings',st);render();
- if(msg){last={s:before};toast(msg)}
+ if(msg){last={s:before};toast(msg,1)}
 }
 function setStatus(t){$('status').textContent=t;$('status').hidden=!t}
-let tt;function toast(t){$('toastTxt').textContent=t;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,5000)}
+let tt;function toast(t,u){$('toastTxt').textContent=t;$('undo').hidden=!u;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,5000)}
 $('undo').onclick=()=>{if(!last)return;if(last.s){settings=JSON.parse(last.s);put('settings',settings)}else{days[last.k]=JSON.parse(last.before);saveDay(last.k)}last=null;$('toast').hidden=true;render()};
 
 function readLocal(){const o=[];try{for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(!key.startsWith('fitlog:'))continue;const v=JSON.parse(localStorage.getItem(key));
@@ -1842,6 +1847,68 @@ function bandSVG(B,fans,f){const m=k=>!!(B.m&&B.m[k]);const at=B.at||'v:'+(B.ven
  return s+crowd(Math.min(45,Math.round(Math.sqrt(fans)/4)),f)}
 function memberPreview(B,M,eq){return personL(M,eq||outfitOf(B,M),'').svg(0,0)}
 /* ---------- 록밴드 키우기: 기록으로 코인을 모아 멤버를 고용하고, 실제 모델 장비를 모으고, 페스티벌 팔찌를 수집해요 ---------- */
+/* ---------- 오늘 운동 카드: 체크한 세트를 한 장짜리 이미지로 ---------- */
+function wkTime(d){const g=[];DS(d).forEach(s=>{if(!s.t)return;const u=skind(s)!=='w'&&+s.min>0?s.min*60e3:120e3;g.push([s.t-u,s.t])});g.sort((a,b)=>a[0]-b[0]);
+ const m=[];for(const x of g){const l=m[m.length-1];if(l&&x[0]-l[1]<=900e3)l[1]=Math.max(l[1],x[1]);else m.push(x.slice())}return m.reduce((a,x)=>a+x[1]-x[0],0)/60e3}
+function cardRows(d){const g=new Map();DS(d).forEach(s=>{const k=bk(s);if(!g.has(k))g.set(k,[]);g.get(k).push(s)});
+ return [...g.values()].map(ss=>{const ex=ss[0].ex,k=skind(ss[0]);let parts=[];
+  if(k==='w'){const r=[];ss.forEach(s=>{const t=(+s.kg?f1(s.kg)+'kg × ':'')+(s.reps||0)+'회',l=r[r.length-1];if(l&&l[0]===t)l[1]++;else r.push([t,1])});parts=r.map(([t,n])=>n>1?t+' × '+n:t)}
+  else{const km=ss.reduce((a,s)=>a+(+s.km||0),0),mn=ss.reduce((a,s)=>a+(+s.min||0),0),sp=ss.find(s=>s.spd);if(km)parts.push(f1(km)+'km');if(mn)parts.push(fmt(mn)+'분');if(sp)parts.push(f1(sp.spd)+'km/h')}
+  const v=ss.reduce((a,s)=>a+(+s.kg||0)*(+s.reps||0),0);return{ex,k,n:ss.length,parts,v}})}
+async function drawCard(k,dark){const d=day(k),rows=cardRows(d),W=1080,P=64;
+ const C=dark?{bg:'#1E2438',ink:'#F0E8D0',soft:'#2C3452',line:'#05070E',mut:'#B8B098',dot:'rgba(240,232,208,.08)'}:{bg:'#FFF8E8',ink:'#283048',soft:'#F0E4C8',line:'#283048',mut:'#6A6450',dot:'rgba(40,48,72,.09)'};
+ const HI='#F8C838',RED='#E84848',GRN='#58B058',BLU='#4878E8';
+ try{await Promise.all([document.fonts.load("28px Galmuri11"),document.fonts.load("bold 28px Galmuri11")])}catch(_){}
+ const F=(z,b)=>(b?'bold ':'')+z+'px Galmuri11, "Noto Sans KR", sans-serif';
+ const cv=document.createElement('canvas'),x=cv.getContext('2d');cv.width=W;
+ // 줄바꿈 계산
+ const wrap=(t,w,font)=>{x.font=font;const out=[];let line='';for(const p of t.split(' · ')){const tr=line?line+' · '+p:p;if(x.measureText(tr).width>w&&line){out.push(line);line=p}else line=tr}if(line)out.push(line);return out};
+ const RW=W-P*2-40,lay=rows.map(r=>({...r,lines:r.parts.length?wrap(r.parts.join(' · '),RW-60,F(28)):[]}));
+ const listH=lay.reduce((a,r)=>a+66+r.lines.length*40+18,0);
+ const H=Math.max(1080,P+150+40+170+48+(rows.length?listH:120)+40+90+P);cv.height=H;
+ x.imageSmoothingEnabled=false;x.fillStyle=C.bg;x.fillRect(0,0,W,H);
+ x.fillStyle=C.dot;for(let yy=4;yy<H;yy+=16)for(let xx=4;xx<W;xx+=16)x.fillRect(xx,yy,3,3);
+ const box=(X,Y,w,h,fill,sh)=>{x.fillStyle=C.line;x.fillRect(X+(sh||8),Y+(sh||8),w,h);x.fillRect(X-4,Y-4,w+8,h+8);x.fillStyle=fill;x.fillRect(X,Y,w,h)};
+ const tx=(t,X,Y,font,col,al)=>{x.font=font;x.fillStyle=col;x.textAlign=al||'left';x.textBaseline='alphabetic';x.fillText(t,X,Y)};
+ // 머리: 날짜
+ const dt=parse(k);let y=P;
+ box(P,y,W-P*2,150,C.soft);x.fillStyle=HI;x.fillRect(P,y,18,150);
+ tx((dt.getMonth()+1)+'월 '+dt.getDate()+'일 ('+WD[dt.getDay()]+')',P+50,y+70,F(52,1),C.ink);
+ tx(dt.getFullYear()+' · 오늘의 운동 기록',P+50,y+118,F(26),C.mut);
+ // 덤벨 아이콘
+ const ix=W-P-150,iy=y+52,b=8;x.fillStyle=C.ink;[[0,1,2,5],[2,0,2,7],[4,2.5,10,2],[14,0,2,7],[16,1,2,5]].forEach(([a,c,w,h])=>x.fillRect(ix+a*b,iy+c*b,w*b,h*b));
+ y+=150+40;
+ // 숫자 타일
+ const tm=wkTime(d),km=DS(d).reduce((a,s)=>a+(+s.km||0),0),tiles=[['운동 시간',tm?(tm>=60?Math.floor(tm/60)+'시간 '+Math.round(tm%60)+'분':Math.round(tm)+'분'):'–',RED],['세트',fmt(DS(d).length)+'세트',BLU],[km?'거리':'볼륨',km?f1(km)+'km':fmt(vol(d))+'kg',GRN]];
+ if(km&&vol(d))tiles[1]=['볼륨',fmt(vol(d))+'kg',BLU];
+ if(+d.steps)tiles.push(['걸음',fmt(+d.steps),HI]);
+ const n=tiles.length,gap=28,tw=(W-P*2-gap*(n-1))/n;
+ tiles.forEach(([l,v,c],i)=>{const X=P+i*(tw+gap);box(X,y,tw,150,C.bg,6);x.fillStyle=c;x.fillRect(X,y,tw,12);tx(l,X+24,y+58,F(24),C.mut);
+  let z=n>3?40:46;x.font=F(z,1);while(x.measureText(v).width>tw-40&&z>24){z-=2;x.font=F(z,1)}tx(v,X+24,y+118,F(z,1),C.ink)});
+ y+=150+48;
+ // 운동 목록
+ const lh=rows.length?listH+20:140;box(P,y,W-P*2,lh,C.bg);let ly=y+20;
+ if(!rows.length)tx('아직 체크한 세트가 없어요',W/2,y+82,F(30),C.mut,'center');
+ lay.forEach((r,i)=>{const c=r.k==='w'?BLU:GRN;x.fillStyle=c;x.fillRect(P+28,ly+20,20,20);
+  let nm=r.ex;x.font=F(32,1);const tag=r.k==='w'?r.n+'세트'+(r.v?' · '+fmt(r.v)+'kg':''):'';const tagW=tag?x.measureText(tag).width:0;x.font=F(32,1);while(x.measureText(nm).width>RW-tagW-80&&nm.length>2)nm=nm.slice(0,-2)+'…';
+  tx(nm,P+64,ly+44,F(32,1),C.ink);if(tag)tx(tag,W-P-28,ly+44,F(26),C.mut,'right');
+  r.lines.forEach((t,j)=>tx(t,P+64,ly+88+j*40,F(28),C.ink));ly+=66+r.lines.length*40+18;
+  if(i<lay.length-1){x.fillStyle=C.soft;x.fillRect(P+28,ly-12,W-P*2-56,4)}});
+ // 바닥
+ const coin=sumC(dayCoin(d));tx('운동밀림의왕',P,H-P,F(30,1),C.ink);tx('+'+fmt(coin)+' 코인',W-P,H-P,F(28,1),C.mut,'right');
+ x.fillStyle=HI;x.beginPath();x.fillRect(W-P-x.measureText('+'+fmt(coin)+' 코인').width-44,H-P-26,24,24);
+ return cv}
+let cardTheme=+localStorage.getItem('cardTheme')||0,cardBlob=null;
+async function showCard(){cardBlob=null;$('cShare').disabled=$('cSave').disabled=true;$('cTheme').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.ct===cardTheme)));
+ const cv=await drawCard(cur,!!cardTheme);$('cImg').src=cv.toDataURL('image/png');cv.toBlob(b=>{cardBlob=b;$('cShare').disabled=$('cSave').disabled=false},'image/png')}
+const cardName=()=>'workout-'+cur+'.png';
+function cardSave(){if(!cardBlob)return;const a=document.createElement('a');a.href=URL.createObjectURL(cardBlob);a.download=cardName();document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('이미지를 저장했어요')}
+$('cardB').onclick=()=>{$('cDlg').showModal();showCard()};
+$('cClose').onclick=()=>$('cDlg').close();
+$('cTheme').onclick=e=>{const b=e.target.closest('[data-ct]');if(!b)return;cardTheme=+b.dataset.ct;localStorage.setItem('cardTheme',cardTheme);showCard()};
+$('cSave').onclick=cardSave;
+$('cShare').onclick=async()=>{if(!cardBlob)return;const f=new File([cardBlob],cardName(),{type:'image/png'});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'오늘의 운동'})}catch(e){if(e&&e.name!=='AbortError')cardSave()}}else cardSave()};
 function dayCoin(d){const g=+settings.waterGoal||2000,s=DS(d).length,w=water(d);
  const tm=DS(d).reduce((a,x)=>a+(skind(x)==='t'?+x.min||0:0),0);
  return{set:s*2,work:s?10:0,run:Math.min(100,Math.floor(dayKm(d)*5)),time:Math.min(60,Math.floor(tm/10)*5),water:Math.min(10,Math.floor(Math.min(w,g)/250))+(w>=g?5:0),meal:Math.min(6,d.meals.length)*2,body:d.body&&d.body.weight?5:0,step:Math.min(15,Math.floor((+d.steps||0)/1000))+((+d.steps||0)>=(+settings.stepGoal||8000)?5:0),med:d.date?medCoin(d):0}}
